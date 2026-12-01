@@ -1265,13 +1265,19 @@ doc("camp-s2-black-friday.html", **SALE, code="S2", when="Fri Nov 27, 10:00",
 # S3 · the last word: a letter on the desk, short, pieces with names
 doc("camp-s3-last-day.html", **SALE, code="S3", when="Tue Dec 1",
     card="Campaign · last day of the sale · Tue Dec 1", title="Today is the last day",
-    subject="Last Day: 20% Off Fine Jewelry ✨", preheader="The sale ends tonight at midnight.",
-    logic=["Audience: opened S2 and did not buy."],
+    subject="Last Day: Sally’s 20% Off Fine Jewelry Ends Tonight ✨", preheader="The sale ends tonight at midnight.",
+    logic=["Audience: Engaged 90, minus Do not send · SALT waves, minus customers who already ordered during the sale."],
     body=hero("hero-envelope-rings.jpg", "Two rings resting on a sealed letter")
     + title_block("The last day", "Today is the last day",
         "Our 20% off ends tonight at midnight. If a piece has been on your mind, this is the moment.")
     + code_card("20% off ends tonight at midnight.")
-    + checker("STILL HERE", [21, 14, 1])
+    # Sally's six pieces (Dec 1), full names as on the site
+    + checker("STILL HERE", [("C183", "Medium Serendipity Diamond Talisman Charm"),
+                             ("R114", "14K Gold and Diamond Fluted Cigar Band"),
+                             ("E089", "Sally Classic Eternity Diamond Hoops"),
+                             ("N055", "Extravagant North Star Diamond Necklace"),
+                             ("R099", "14K Gold and Diamond Cushion Signet Ring"),
+                             ("E099", "Baguette Diamond Bezel Set Rectangular Studs")])
     + cta("Step inside", DISCOUNT + "?redirect=/collections", pad="0 64px 40px"))
 
 doc("camp-dyo-design-your-own.html", status=DRAFT, code="DYO", flow="Campaign", pos="whole list",
