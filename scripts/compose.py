@@ -701,6 +701,32 @@ def grid(name, items, cols=3, captions=None):
           </tr>
 """
 
+def wish_grid(name, items, pad="0 30px 14px"):
+    """Two columns of pieces chosen by what they wish for: the wish in gold capitals above the photo,
+    the piece's name under it and one quiet line on what it means. items: (code, wish, name, meaning)."""
+    rows = ""
+    for r in range(0, len(items), 2):
+        cells = ""
+        for code, wish_, name_, meaning in items[r:r + 2]:
+            pr = piece((code, name_))
+            cells += f"""                    <td class="wish" width="50%" valign="top" align="center" style="padding:0 8px 30px;">
+                      <p class="sans" style="margin:0 0 10px; font-family:{SANS}; font-size:11px; line-height:14px; letter-spacing:3px; text-transform:uppercase; color:{GOLD};">{wish_}</p>
+                      {pimg((code, name_), 262)}
+                      <p class="display pname" style="margin:12px 0 4px; font-family:{DISPLAY}; font-size:21px; line-height:24px; color:{INK};"><a href="{pr['url']}" target="_blank" style="color:{INK}; text-decoration:none;">{name_}</a></p>
+                      <p class="display" style="margin:0; font-family:{DISPLAY}; font-size:16px; line-height:20px; font-style:italic; color:#77726A;">{meaning}</p>
+                    </td>
+"""
+        rows += f"                <tr>\n{cells}                </tr>\n"
+    return f"""
+          <!-- ═══════════ BLOCK: {name} · two columns: the wish, the piece, what it means ═══════════ -->
+          <tr>
+            <td class="pxs" align="center" style="padding:{pad};">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+{rows}              </table>
+            </td>
+          </tr>
+"""
+
 def picture(name, src, w, h, alt, cap=None, pad="0 64px 30px"):
     c = (f'\n              <p class="display" style="margin:12px 0 0; font-family:{DISPLAY}; font-size:17px; line-height:22px; font-style:italic; color:#77726A;">{cap}</p>'
          if cap else "")
@@ -1313,14 +1339,31 @@ doc("camp-k4-gift-guide.html", status="Ready · check the pieces are in stock be
     + trust_strip())
 
 EDIT = dict(status=DRAFT, code="K2", flow="Campaign", pos="Sally’s Edit")
-doc("camp-k2-sallys-edit-dec8.html", **EDIT, when="Tue Dec 8", card="Campaign · Sally’s Edit · green library · Tue Dec 8",
-    title="Sally&rsquo;s Edit", subject="Sally's Edit: Small Talismans for Every Day ✨", preheader="The pieces I kept reaching for this week.",
-    notes=["The green library layout Sally chose. Reusable: swap the photo, the note and the pieces."],
+# K2 Dec 8 · the first letter after Black Friday: six talismans chosen by the wish they hold.
+# The reader looks for her own wish in the grid (that is the hook), the P.S. asks her to reply with it.
+WISHES = [("C073", "For luck", "Fortune Horseshoe Medallion", "The horseshoe holds good fortune close."),
+          ("C091", "For protection", "Hamsa &amp; Evil Eye Charm", "An open hand and a watchful eye."),
+          ("C223", "For love", "Fluted Love Heart", "For the people you carry with you."),
+          ("C186", "To find your way", "Lapis Compass Charm", "Wherever the new year takes you."),
+          ("C072", "For a fresh start", "Sacred Scarab Medallion", "The ancient sign of renewal."),
+          ("C079", "For courage", "Heirloom Royal Crown", "A reminder of your own worth.")]
+doc("camp-k2-sallys-edit-dec8.html", **EDIT, when="Tue Dec 8, 10:00", card="Campaign · Sally’s Edit · six wishes · Tue Dec 8, 10:00",
+    title="Which wish would you wear?", subject="Sally's Edit: Which Wish Would You Wear? ✨",
+    preheader="Six small talismans, and the meaning each one holds.",
+    logic=["Audience: Engaged 90 (Vault + SALT contacts who opened or clicked), minus Do not send. Smart Sending on.",
+           "The first regular letter after Black Friday: no code, no sale."],
+    notes=["Hook: the reader finds her own wish among the six. The P.S. invites a reply (good for deliverability, and a conversation with Sally).",
+           "Pieces are a proposal: Sally can swap any of the six, the wishes and lines stay."],
     body=masthead("", "")
-    + hero("hero-necklaces-book.jpg", "Gold necklaces laid across a green leather book", SITE + "/collections/necklaces")
-    + sally_note("This week I kept reaching for small talismans: a compass, a horseshoe, a crown. Pieces that carry a wish, worn every day.")
-    + collage("THE EDIT", ("charms", 9), ("feature-compass.jpg", "A zodiac compass pendant and a pavé horn pendant on green velvet", SITE + "/collections/talismans-medallions"), (7, 3, "rings"))
-    + cta("Discover 7th &amp; Hill", SHOP)
+    + hero("hero-charms-green-book.jpg", "Gold talismans and pendants laid across a green leather book", SITE + "/collections/talismans-medallions")
+    + sally_note("Every piece I design begins with a wish: for luck, for love, for the way home. As the year turns, "
+                 "these are the six small talismans I&rsquo;d choose, and what each one quietly holds. Which one is yours?")
+    + heading("Six small talismans", "Which wish would you wear?", pad="4px 40px 26px")
+    + wish_grid("SIX WISHES", WISHES)
+    + night("A TALISMAN", quote("A talisman is a wish<br>you can wear.", mb=24)
+            + button("Find your talisman", SITE + "/collections/talismans-medallions"), pad="38px 56px 42px")
+    + block("P.S. · Sally", p(f'<span style="color:{INK};">P.S.</span> Tell me your wish for the year ahead. Just reply to this email: '
+                              "I read every note, and I&rsquo;ll help you find its talisman.", mb=0, size_=15, lh=25), pad="32px 56px 30px")
     + cat_line())
 # The first letter to the warm list (Vault + SALT contacts who opened or clicked T1): who Sally is,
 # nine pieces to give, and a first nudge towards the holidays. None of T1's nine pieces repeat here.
