@@ -29,8 +29,10 @@ CODES = {"Charm": "C", "Ring": "R", "Earring": "E", "Necklace": "N", "Chain": "C
 MAIN = {"bracelets": "Bracelet", "chains-2": "Chain", "necklaces": "Necklace", "earrings": "Earring", "rings": "Ring"}
 # wide, heavy pieces read too big at the usual size next to pendants: a smaller share of the square
 FILL_FIX = {"the-riviera-art-deco-cocktail-ring": 0.6,
-            "14k-gold-and-diamond-fluted-ring": 0.55, "traditional-pave-diamond-signet-ring": 0.55}  # Sally's S3 rings, Dec 1
-CENTRE = {"14k-solid-gold-extra-large-cascading-diamond-horn-charm"}  # whole pieces whose reflection reaches the photo's edge
+            "14k-gold-and-diamond-fluted-ring": 0.55, "traditional-pave-diamond-signet-ring": 0.55,  # Sally's S3 rings, Dec 1
+            "14k-gold-art-deco-white-topaz-statement-ring": 0.62, "the-beaded-pave-cigar-band": 0.62}  # Dec 10
+CENTRE = {"14k-solid-gold-extra-large-cascading-diamond-horn-charm",
+          "14k-gold-art-deco-white-topaz-statement-ring", "the-beaded-pave-cigar-band"}  # whole pieces whose reflection reaches the photo's edge
 GROUP_FIX = {"the-1-1-oval-link-chain-5-2mm": "Chain"}  # in Bracelets and Chains on the site; it is a chain (Sally)
 SIZE, FILL = 600, 0.74  # the piece's longer side takes 74% of the square
 

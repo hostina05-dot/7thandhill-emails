@@ -72,6 +72,9 @@ HEAD = """<!DOCTYPE html>
     .cats { letter-spacing: 0.6px !important; }
     .tcap { font-size: 14px !important; line-height: 17px !important; }
     .tname { font-size: 12px !important; line-height: 16px !important; }
+    .stack { display: block !important; width: 100% !important; padding: 0 0 18px !important; text-align: center !important; }
+    .stack p { text-align: center !important; }
+    .stack img { width: 100% !important; max-width: 100% !important; margin: 0 auto !important; }
   }
 </style>
 </head>
@@ -1266,7 +1269,7 @@ doc("flow-an1-a-year-ago.html", **B, code="AN1", flow="Anniversary flow 15", pos
     + cat_line())
 
 doc("camp-k1-new-in-studio.html", status=DRAFT, code="K1", flow="Weekly campaign", pos="skeleton",
-    when="Thu Dec 10", card="Campaign · New in the studio · Thu Dec 10",
+    when="No date yet (skeleton)", card="Campaign · New in the studio · skeleton, no date yet",
     title="New in the studio", subject="New in the Studio ✨", preheader="A few pieces that just left my workbench.",
     notes=["Pieces from the site's New Arrivals collection. For the next weeks swap the photo, the five pieces and the two lines."],
     body=hero("hero-locket-closeup.jpg", "A gold capsule locket set with diamonds, worn")
@@ -1275,6 +1278,72 @@ doc("camp-k1-new-in-studio.html", status=DRAFT, code="K1", flow="Weekly campaign
     + heading("What just left the workbench", pad="0 40px 18px")
     + collage("THIS WEEK · from New Arrivals", ("C079", "C026"), ("feature-compass.jpg", "A zodiac compass pendant and a pavé horn pendant on green velvet", SITE + "/collections/new-arrivals"), ("R035", "N007", "C077"))
     + cta("Step inside", SHOP)
+    + cat_line())
+
+def story_row(name, img, alt, href, eyebrow_text, title, text, sign="Sally", link_label="View piece"):
+    """A square photo beside a short story in Sally's voice (stacks on a phone)."""
+    return f"""
+          <!-- ═══════════ BLOCK: {name} · photo beside a short story ═══════════ -->
+          <tr>
+            <td class="pxs" align="center" style="padding:0 30px 34px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="stack" width="50%" valign="middle" style="padding:0 12px 0 0;">{fimg(img, 264, alt, href)}</td>
+                  <td class="stack" width="50%" valign="middle" align="left" style="padding:0 0 0 12px; text-align:left;">
+                    <p class="sans" style="margin:0 0 10px; font-family:{SANS}; font-size:11px; line-height:14px; letter-spacing:3px; text-transform:uppercase; color:{GOLD};">{eyebrow_text}</p>
+                    <p class="display" style="margin:0 0 12px; font-family:{DISPLAY}; font-size:25px; line-height:28px; color:{INK};"><a href="{href}" target="_blank" style="color:{INK}; text-decoration:none;">{title}</a></p>
+                    <p class="display" style="margin:0 0 12px; font-family:{DISPLAY}; font-size:18px; line-height:24px; font-style:italic; color:#5E5950;">{text}</p>
+                    <p class="display" style="margin:0 0 16px; font-family:{DISPLAY}; font-size:22px; line-height:24px; color:{INK};">{sign}</p>
+                    <p class="sans t-sm" style="margin:0; font-family:{SANS}; font-size:10px; line-height:14px; letter-spacing:2.5px; text-transform:uppercase;"><a href="{href}" target="_blank" style="color:{INK}; text-decoration:none; border-bottom:1px solid {GOLD}; padding-bottom:2px;">{link_label}</a></p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+"""
+
+# HE · Thu Dec 10 · Sally's December catalog, page 2 and 3: "less library, more lifestyle, lean into Christmas".
+# Hook: the subject promises what Sally is giving her daughters; the letter pays it off first, then the
+# statement pieces, then gifts under $2,500. Three photos are placeholders until the generated ones arrive.
+HE_RINGS = [("R059", "Art Deco White Sapphire Statement Ring"), ("R114", "Fluted Diamond Cigar Band"),
+            ("R061", "Beaded Pavé Cigar Band"), ("R099", "Cushion Diamond Signet Ring")]
+HE_GIFTS = [("E072", "Diamond Sprinkle Star Earrings"), ("E026", "Floating Drop Diamond Huggies"),
+            ("E077", "Baguette Diamond Picket Studs"), ("N053", "Reversible Black &amp; White Diamond Heart")]
+BRACELET = SITE_SET["B030"]["url"]
+doc("camp-he-holiday-edit.html", status=READY, code="HE", flow="Campaign", pos="Holiday edit",
+    when="Thu Dec 10, 10:00", card="Campaign · the holiday edit · Thu Dec 10, 10:00",
+    title="The holiday edit", subject="What I’m Giving My Daughters This Christmas ✨",
+    preheader="Plus the statement rings and talismans I’d love to see unwrapped this year.",
+    logic=["Audience: Engaged 90 (Vault + SALT contacts who opened or clicked), minus Do not send. Smart Sending on.",
+           "No code: full price. Pieces from Sally's December catalog (featured nine, gifts four, her station bracelet)."],
+    notes=["Photos 1-3 are placeholders (assets/photos/holiday-*.jpg): replace the files with the generated photos and re-run photos.py.",
+           "Ask Sally for the last order date for Christmas delivery: one line under the gifts would help."],
+    body=hero("hero-holiday.jpg", "Hands opening a 7th &amp; Hill book box by a lit Christmas tree", SITE + "/collections")
+    + title_block("The holiday edit", "Made to be unwrapped",
+        "Hanukkah has begun and Christmas is close. These are the pieces I&rsquo;d love to see unwrapped this year, "
+        "starting with the one I&rsquo;m giving my own daughters.")
+    + story_row("MY GIFT THIS CHRISTMAS", "feature-holiday-bracelet.jpg", "The floating lab diamond station bracelet on a wrist", BRACELET,
+        "My gift this Christmas", "Floating Lab Diamond Station Bracelet",
+        "&ldquo;This is what my daughters are unwrapping this year: diamonds that seem to float on the finest gold chain. "
+        "Light enough to wear every day, and never take off.&rdquo;")
+    + night("THE STATEMENT PIECES", eyebrow("The statement pieces", mb=10, color=GOLD_L)
+            + h1("Rings worth unwrapping", mb=0, color=IVORY, size_=32), pad="34px 56px 36px", sun=True)
+    + grid("RINGS", HE_RINGS, cols=2).replace("padding:0 26px 14px", "padding:30px 26px 6px")
+    + picture("RINGS AT THE TABLE · photo 3", "story-holiday-rings.jpg", 600, 375,
+              "A hand with stacked gold rings holding a champagne glass at a candlelit holiday table", pad="0 0 34px")
+    + heading("Talismans &amp; necklaces", "Something to carry with you", pad="0 40px 24px")
+    + mosaic("TALISMANS", ("N033", "Diamond Sun Necklace"), [("C158", "Palm Leaf Diamond Charm"), ("C165", "Offset Diamond Star Charm")],
+             caption="Rays of diamonds, on a fine chain.", side="left", pad="0 30px 26px")
+    + grid("TWO MORE TALISMANS", [("C034", "Personalized Gemstone Pendant"), ("C156", "Love &amp; Union Talisman")], cols=2)
+    + block("GIFTS UNDER $2,500 · heading on cream", eyebrow("Gifts under $2,500", mb=8)
+            + h1("Little boxes, big moments", mb=10, size_=28)
+            + p("Earrings and a heart she&rsquo;ll wear long after the wrapping paper is gone.", mb=0, size_=14, lh=23),
+            pad="34px 56px 30px", bg="#F6F2EA")
+    + grid("GIFTS", HE_GIFTS, cols=2).replace("padding:0 26px 14px", "padding:28px 26px 4px")
+    + cta("Shop the holiday edit", SITE + "/collections", pad="8px 64px 34px")
+    + trust_strip()
+    + block("P.S. · Sally", p(f'<span style="color:{INK};">P.S.</span> Not sure what to choose? Reply with who it&rsquo;s for, '
+                              "and I&rsquo;ll pick three pieces for you myself.", mb=0, size_=15, lh=25), pad="30px 56px 28px")
     + cat_line())
 
 # ═════════════════════════ STAGE 4 · by Tue Nov 24 ═════════════════════════

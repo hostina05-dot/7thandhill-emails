@@ -51,6 +51,10 @@ SHOTS = {
     "feature-rings-table.jpg":   ("rings-table-bag.jpg",             "feature", (0, 0.20, 1, 0.95)),
     "feature-necklaces-books.jpg": ("necklaces-books.jpg",           "feature", None),
     "hero-sally-bracelet.jpg":   ("sally-lily-bracelet.jpg",         "hero",    (0, 0.05, 1, 0.85)),  # W1, Dec: Sally holding her charm bracelet
+    # Thu Dec 10 holiday letter: placeholders until the generated photos arrive (same file names, then re-run)
+    "hero-holiday.jpg":          ("holiday-hero.jpg",                "hero",    None),
+    "feature-holiday-bracelet.jpg": ("holiday-bracelet-wrist.jpg",   "feature", None),
+    "story-holiday-rings.jpg":   ("holiday-rings-table.jpg",         "story",   None),
     "hero-pendants-books.jpg":   ("necklaces-books.jpg",             "hero",    (0, 0.10, 1, 0.80)),
     "feature-compass.jpg":       ("compass-horn-velvet-hires.jpg",   "feature", (0, 0.06, 1, 0.86)),
     # small squares of worn pieces, same size as product tiles (tile)

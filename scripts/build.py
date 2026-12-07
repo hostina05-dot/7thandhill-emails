@@ -34,7 +34,7 @@ ORDER = [
     "flow-b1", "flow-b2", "flow-pp1", "flow-pp2", "flow-pp3", "flow-an1",
     "salt-t1",
     "camp-k2-sallys-edit-gifts", "camp-k3", "camp-s1", "camp-s2", "camp-s3",
-    "camp-k4", "camp-k2-sallys-edit-dec8", "camp-k1", "camp-lc", "camp-hn", "camp-dyo", "camp-k2-sallys-edit-spare",
+    "camp-k4", "camp-k2-sallys-edit-dec8", "camp-he", "camp-k1", "camp-lc", "camp-hn", "camp-dyo", "camp-k2-sallys-edit-spare",
 ]
 STAGES = {
     "flow": "FLOWS · automatic, always on",
