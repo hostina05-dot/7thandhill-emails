@@ -50,6 +50,7 @@ SHOTS = {
     "feature-locket.jpg":        ("locket-closeup.jpg",              "feature", (0, 0.30, 1, 1)),
     "feature-rings-table.jpg":   ("rings-table-bag.jpg",             "feature", (0, 0.20, 1, 0.95)),
     "feature-necklaces-books.jpg": ("necklaces-books.jpg",           "feature", None),
+    "hero-sally-bracelet.jpg":   ("sally-lily-bracelet.jpg",         "hero",    (0, 0.05, 1, 0.85)),  # W1, Dec: Sally holding her charm bracelet
     "hero-pendants-books.jpg":   ("necklaces-books.jpg",             "hero",    (0, 0.10, 1, 0.80)),
     "feature-compass.jpg":       ("compass-horn-velvet-hires.jpg",   "feature", (0, 0.06, 1, 0.86)),
     # small squares of worn pieces, same size as product tiles (tile)
@@ -72,7 +73,7 @@ PACKSHOTS = {
 
 
 # Photos kept bright and true, as on the site (Sally: the fireplace photo looked dark in the letters)
-LIGHT = {"hero-sally-fireplace.jpg", "sally-avatar.png", "hero-charms-on-books.jpg"}
+LIGHT = {"hero-sally-fireplace.jpg", "sally-avatar.png", "hero-charms-on-books.jpg", "hero-sally-bracelet.jpg"}
 # Photos already colour-corrected by hand: used as they are, no grade (the compass and horn, Nov 26)
 AS_IS = {"feature-compass.jpg"}
 

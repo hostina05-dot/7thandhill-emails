@@ -397,6 +397,25 @@ def vault_key():
             ("A private invitation to design a piece with me", ""),
           ], numerals=["i", "ii", "iii"]))
 
+WELCOME_CODE = "WELCOME7H15"  # one fixed Shopify code for every new subscriber (Sally, Dec 7), 15% off the first order
+
+def welcome_key():
+    """15% welcome code in the dark band: the code is a link that opens the site with it applied."""
+    link = SITE + "/discount/" + WELCOME_CODE + "?redirect=/collections"
+    return night("YOUR KEY · WELCOME7H15",
+        eyebrow("Your key", mb=10, color=GOLD_L)
+        + h1("15% off your first purchase", mb=20, color=IVORY, size_=32)
+        + f"""              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 12px;">
+                <tr><td align="center" style="border:1px dashed {GOLD_L}; padding:13px 28px;"><a href="{link}" target="_blank" style="font-family:{SANS}; font-size:20px; line-height:24px; font-weight:500; letter-spacing:5px; color:{IVORY}; text-decoration:none;">{WELCOME_CODE}</a></td></tr>
+              </table>
+"""
+        + p("Tap the code to shop with it applied, or enter it at checkout. Use it once; it doesn&rsquo;t combine with other offers.", mb=22, color=NDIM, size_=12, lh=18)
+        + night_list([
+            ("First looks at every new collection", ""),
+            ("First word on private and flash sales", ""),
+            ("A private invitation to design a piece with me", ""),
+          ], numerals=["i", "ii", "iii"]), pad="34px 56px 40px")
+
 def night_list(items, numerals=None):
     rows = ""
     for i, (t, d) in enumerate(items):
@@ -799,20 +818,34 @@ SALT_LOGIC = [
 # note with the portrait, facts in a dark band, pieces as large photos, the category line at the end.
 W = dict(flow="Welcome flow 01")
 
+# W1 · Sally's December version (catalog of Dec 7): "less library, more lifestyle", the code first,
+# her four picks, her own charm bracelet, and a holiday line. The holiday block is seasonal: swap it after Dec 25.
+W1_PICKS = [("C235", "Best seller", "Mother of Pearl Compass Charm", "Mother of pearl, ringed in diamonds."),
+            ("C230", "Worn every day", "Scattered Diamond Dog Tag", "Diamonds scattered across brushed gold."),
+            ("N055", "To find your way", "Extravagant North Star Necklace", "A star to steer by."),
+            ("B030", "My gift this Christmas", "Floating Lab Diamond Station Bracelet", "What I&rsquo;m giving my daughters this year.")]
 doc("flow-w1-welcome.html", **W, code="W1", pos="email 1 of 5", when="Right after signup",
     card="Welcome 01 · email 1 of 5 · right after signup",
     title="Welcome to 7th &amp; Hill", subject="Your key to the Vault",
     preheader="15% off your first purchase, and first word on every sale.",
     status=READY, reason=VAULT,
-    notes=["Coupon: Klaviyo unique coupon VAULT15 (single use, 30 days, not with sale prices).",
-           "No GTA cleaning perk: left out until Sally offers it."],
+    notes=["Code: WELCOME7H15, one Shopify code for everyone (15% off the first order). The code in the letter is a link that applies it.",
+           "Holiday block (Hanukkah and Christmas) is seasonal: take it out or swap it after Dec 25.",
+           "Four pieces: Sally's picks from her December catalog."],
     body=hero("hero-sally-fireplace.jpg", "Sally Brooks, founder and designer of 7th &amp; Hill, by the fireplace")
     + title_block("The 7H Vault", "Welcome to 7th &amp; Hill",
-        "Welcome! I&rsquo;m Sally, and I design modern heirlooms, timeless classics, and personalized jewelry&mdash;one piece, one story at a time. From now on, you&rsquo;ll be among the first to see what leaves the workbench.")
-    + heading("First looks from the workbench", pad="0 40px 18px")
-    + collage("FIRST LOOKS", (202, "charms"), ("feature-hands.jpg", "Marquise Art Deco rings worn on the hand", P[203]["url"]), ("rings", 16, "necklaces"), feature_side="left")
-    + vault_key()
-    + cta("Step inside", SHOP, pad="34px 64px 30px")
+        "Welcome! I&rsquo;m Sally, and I design modern heirlooms, timeless classics, and personalized jewelry, one piece and one story at a time. From now on, you&rsquo;ll be among the first to see what leaves the workbench.")
+    + welcome_key()
+    + heading("Sally&rsquo;s picks", "Four pieces to start with", pad="36px 40px 8px")
+    + line("The ones I reach for, and the ones people keep coming back for.", pad="0 56px 26px", size_=14, color=SOFT)
+    + wish_grid("SALLY'S PICKS", W1_PICKS)
+    + hero("hero-sally-bracelet.jpg", "Sally holding up her gold charm bracelet", SITE + "/collections/talismans-medallions")
+    + block("FOR THE HOLIDAYS · seasonal, swap after Dec 25",
+        eyebrow("For the holidays", mb=8)
+        + h1("Shopping for someone you love?", mb=12, size_=28)
+        + p("Hanukkah is here and Christmas is close. Reply to this email and tell me who it&rsquo;s for. "
+            "I&rsquo;ll help you choose a piece they&rsquo;ll keep for years.", mb=0), pad="22px 56px 6px")
+    + cta("Step inside", SITE + "/discount/" + WELCOME_CODE + "?redirect=/collections", pad="34px 64px 30px")
     + find_your_piece("Find your place", CATS_W1)
     + ps("Reply to this letter anytime. It lands in my inbox, not in a folder nobody reads.").replace("padding:0 40px 30px", "padding:0 40px 14px")
     + signature(pad="0 40px 30px"))
