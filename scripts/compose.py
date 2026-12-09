@@ -1350,7 +1350,7 @@ doc("camp-he-holiday-edit.html", status=READY, code="HE", flow="Campaign", pos="
 # one portrait with a script title, a short letter, then ONE numbered flat-lay of every piece with a key.
 # Ours: the pieces lie on an open antique book (the book box is the brand's signature) on green velvet,
 # and the key reads like the book's table of contents. Images: scripts/holiday_library.py.
-HL_PIECES = [  # Sally's 20 photos (Dec 9), in flat-lay order: name in the key, the page it opens
+HL_PIECES = [  # Sally's 21 photos (Dec 9), in flat-lay order: name in the key, the page it opens
     ("Art Deco Enamel Statement Rings", "the-marquise-art-deco-enamel-statement-ring"),
     ("Diamond Compass Pendants &amp; Celestial Timepiece", "14k-gold-diamond-oval-compass-pendant"),
     ("Quilted Handbag Locket &amp; Heart and Key Charm", "14k-gold-quilted-high-end-fashion-handbag-locket"),
@@ -1371,6 +1371,7 @@ HL_PIECES = [  # Sally's 20 photos (Dec 9), in flat-lay order: name in the key, 
     ("Scattered Diamond Oval Necklace", "the-14k-gold-scattered-diamond-oval-necklace"),
     ("Lovers Tarot Pendant &amp; Enamel Initial", "14k-gold-and-diamond-lovers-tarot-pendant"),
     ("Art Deco Sunburst Fan &amp; Striped Enamel Initial", "14k-gold-diamond-art-deco-sunburst-fan-pendant"),
+    ("Art Deco Pink Sapphire and Diamond Necklace", "14k-gold-art-deco-pink-sapphire-and-diamond-necklace"),
 ]
 
 def ribbon(text):
@@ -1391,7 +1392,7 @@ HL_CREAM = "#EFE9DC"
 doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="Sally's Holiday Edit",
     when="Thu Dec 10, 10:00", card="Campaign · Sally's Holiday Edit · Thu Dec 10, 10:00",
     title="Sally’s Holiday Edit", subject="Sally’s Holiday Edit: The Gifts I’m Giving This Season ✨",
-    preheader="Twenty pieces I’d love to see unwrapped this year.",
+    preheader="Twenty-one pieces I’d love to see unwrapped this year.",
     logic=["Audience: Engaged 90 (Vault + SALT contacts who opened or clicked), minus Do not send. Smart Sending on.",
            "No code: full price. Numbers on the flat-lay match the key line under it."],
     notes=["Hero: assets/photos/holiday-edit-hero.jpg (the model by the tree); images from scripts/holiday_library.py.",
@@ -1405,7 +1406,7 @@ doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="
           <!-- ═══════════ BLOCK: THE FLAT-LAY · every piece with its number (key below) ═══════════ -->
           <tr>
             <td bgcolor="{HL_CREAM}" style="padding:0; background-color:{HL_CREAM};">
-              <a href="{HL_SHOP}" target="_blank" style="display:block; text-decoration:none;"><img src="{IMG}hl-flatlay.jpg" width="600" height="1750" alt="Sally’s holiday pieces laid out on cream, numbered 1 to 20" style="display:block; width:100%; max-width:600px; height:auto; border:0; background-color:{HL_CREAM};"></a>
+              <a href="{HL_SHOP}" target="_blank" style="display:block; text-decoration:none;"><img src="{IMG}hl-flatlay.jpg" width="600" height="1800" alt="Sally’s holiday pieces laid out on cream, numbered 1 to 21" style="display:block; width:100%; max-width:600px; height:auto; border:0; background-color:{HL_CREAM};"></a>
             </td>
           </tr>
 """

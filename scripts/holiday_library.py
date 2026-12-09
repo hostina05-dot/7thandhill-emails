@@ -21,16 +21,17 @@ OUT = ROOT / "assets" / "images"
 HERO_SRC = PH / "holiday-edit-hero.jpg"   # the model with the coupe by the tree (the user, Dec 9)
 
 CREAM = (239, 233, 220)
-W, H = 1200, 3500
+W, H = 1200, 3600
 
 # code, centre x, centre y, longer side, rotation (degrees)
-# Sally's 20 photos (Dec 9), assets/photos/hl-pieces/NN.jpg: file no., centre x, centre y, longer side, rotation
+# Sally's 21 photos (Dec 9), assets/photos/hl-pieces/NN.jpg: file no., centre x, centre y, longer side, rotation
 PIECES = [(1, 380, 210, 640, -3), (2, 245, 670, 430, 4), (3, 670, 650, 380, -6), (4, 1035, 720, 560, 3),
           (5, 175, 1170, 500, -4), (6, 560, 1150, 430, 5), (7, 950, 1230, 410, -5),
           (8, 330, 1660, 420, 6), (9, 720, 1650, 440, -4),
           (10, 210, 2090, 410, -6), (11, 620, 2070, 450, 3), (12, 1015, 2060, 350, 8),
           (13, 230, 2560, 470, -3), (14, 520, 2580, 540, 4), (15, 830, 2540, 420, -2), (16, 1110, 2580, 580, 3),
-          (17, 115, 3070, 580, -2), (18, 360, 3080, 500, 3), (19, 630, 3090, 580, -3), (20, 900, 3080, 510, 5)]
+          (17, 100, 3160, 560, -2), (18, 320, 3170, 470, 3), (19, 555, 3180, 560, -3), (20, 790, 3170, 490, 5),
+          (21, 1050, 3150, 400, -3)]
 
 
 def font(n, s, w=None):
@@ -182,8 +183,7 @@ def flatlay():
     d = ImageDraw.Draw(im)
     for bx, by in [(1050, 470), (1072, 452), (1070, 492)]:
         d.ellipse((bx - 13, by - 13, bx + 13, by + 13), fill=(250, 248, 244), outline=(214, 208, 198))
-    im = card(im, PH / "corner-7th-hill-1920s.jpg", (420, 330), 300, 7, (950, 2960))
-    im = ribbon(im, [(20 + t * 9.5, 3430 + 35 * math.sin(t / 9)) for t in range(0, 125)])
+    im = ribbon(im, [(20 + t * 9.5, 3530 + 35 * math.sin(t / 9)) for t in range(0, 125)])
     im = letter_card(im, (925, 1440), 5)
     nums = []
     for i, (code, cx, cy, size, rot) in enumerate(PIECES, 1):
