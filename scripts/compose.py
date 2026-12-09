@@ -1358,11 +1358,11 @@ def flat_tree(n):
     (image maps don't work in Gmail; slices do, and scale together on a phone)."""
     if "src" in n:
         return (f'<a href="{n["url"]}" target="_blank"><img src="{IMG}{n["src"]}" width="{n["w"]}" height="{n["h"]}" alt="" '
-                f'style="display:block; width:100%; height:auto; border:0;"></a>')
-    tbl = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed; width:100%;">'
-    td = 'style="padding:0; line-height:0; font-size:0; vertical-align:top;'
+                f'style="display:block;width:100%;height:auto;border:0"></a>')
+    tbl = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;width:100%">'
+    td = 'style="padding:0;line-height:0;font-size:0;vertical-align:top;'
     if n["split"] == "v":
-        cells = "".join(f'<td width="{k["w"]}" {td} width:{100 * k["w"] / n["w"]:.3f}%;">{flat_tree(k)}</td>' for k in n["kids"])
+        cells = "".join(f'<td width="{k["w"]}" {td}width:{100 * k["w"] / n["w"]:.2f}%">{flat_tree(k)}</td>' for k in n["kids"])
         return f"{tbl}<tr>{cells}</tr></table>"
     rows = "".join(f'<tr><td {td}">{flat_tree(k)}</td></tr>' for k in n["kids"])
     return f"{tbl}{rows}</table>"
