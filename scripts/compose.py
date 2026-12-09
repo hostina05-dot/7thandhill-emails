@@ -1350,51 +1350,46 @@ doc("camp-he-holiday-edit.html", status=READY, code="HE", flow="Campaign", pos="
 # one portrait with a script title, a short letter, then ONE numbered flat-lay of every piece with a key.
 # Ours: the pieces lie on an open antique book (the book box is the brand's signature) on green velvet,
 # and the key reads like the book's table of contents. Images: scripts/holiday_library.py.
-HL_PIECES = [  # Sally's 21 photos (Dec 9), in flat-lay order: name in the key, the page it opens
-    ("Art Deco Enamel Statement Rings", "the-marquise-art-deco-enamel-statement-ring"),
-    ("Diamond Compass Pendants &amp; Celestial Timepiece", "14k-gold-diamond-oval-compass-pendant"),
-    ("Quilted Handbag Locket &amp; Heart and Key Charm", "14k-gold-quilted-high-end-fashion-handbag-locket"),
-    ("Always With You Medallion", "14k-gold-always-with-you-medallion"),
-    ("Diamonds by the Yard Station Necklace", "14k-gold-diamonds-by-the-yard-station-necklace"),
-    ("Life Is Beautiful &amp; Praying Hands Medallions", "14k-gold-la-vie-est-belle-medallion-charm"),
-    ("Bird &amp; Greek Key, Octagon Initial and Radiant Clover Medallions", "14k-gold-art-deco-bird-greek-key-medallion"),
-    ("Sun Halo, Midnight Sky and Celestial Moon Charms", "14k-gold-and-diamond-beaded-sun-halo-charm"),
-    ("Loved, Feral &amp; Queen Statement Pendants", "loved-charm"),
-    ("Sunburst, Baby Footprint and Sunrise Heart Charms", "the-radiant-sunburst-heart-pendant"),
-    ("Celestial Compass &amp; Star of David Necklaces", "the-celestial-compass-medallion-necklace"),
-    ("Initial &amp; Scattered Diamond Lockets", "14k-solid-gold-personalized-initial-locket-with-detailed-edging"),
-    ("Mother of Pearl Compass &amp; Offset Star Charms", "diamond-and-lapis-compass-charm"),
-    ("Scattered Diamond Dog Tag on the 7H Toggle", "14k-gold-scattered-diamond-dog-tag"),
-    ("Double-Strand Diamond Tennis Necklace", "14k-gold-and-lab-diamond-reimagined-double-strand-tennis-necklace"),
-    ("Hand Push Connector &amp; Sunburst Initial Medallion", "14k-gold-and-diamond-hand-push-connector-amp-talisman"),
-    ("Art Deco Number Tag Lariat", "14k-gold-art-deco-personalized-number-tag"),
-    ("Scattered Diamond Oval Necklace", "the-14k-gold-scattered-diamond-oval-necklace"),
-    ("Lovers Tarot Pendant &amp; Enamel Initial", "14k-gold-and-diamond-lovers-tarot-pendant"),
-    ("Art Deco Sunburst Fan &amp; Striped Enamel Initial", "14k-gold-diamond-art-deco-sunburst-fan-pendant"),
-    ("Art Deco Pink Sapphire and Diamond Necklace", "14k-gold-art-deco-pink-sapphire-and-diamond-necklace"),
-]
+HL_FLAT = json.load(open(os.path.join(ROOT, "scripts", "hl_flatlay.json")))   # written by holiday_library.py
+
+
+def flat_tree(n):
+    """The flat-lay as nested tables of image slices, each slice linking to the piece on it
+    (image maps don't work in Gmail; slices do, and scale together on a phone)."""
+    if "src" in n:
+        return (f'<a href="{n["url"]}" target="_blank"><img src="{IMG}{n["src"]}" width="{n["w"]}" height="{n["h"]}" alt="" '
+                f'style="display:block; width:100%; height:auto; border:0;"></a>')
+    tbl = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed; width:100%;">'
+    td = 'style="padding:0; line-height:0; font-size:0; vertical-align:top;'
+    if n["split"] == "v":
+        cells = "".join(f'<td width="{k["w"]}" {td} width:{100 * k["w"] / n["w"]:.3f}%;">{flat_tree(k)}</td>' for k in n["kids"])
+        return f"{tbl}<tr>{cells}</tr></table>"
+    rows = "".join(f'<tr><td {td}">{flat_tree(k)}</td></tr>' for k in n["kids"])
+    return f"{tbl}{rows}</table>"
+
 
 def ribbon(text):
     """A thin deep-green band under the top bar: one service line, as a gift tag would say it."""
     return block("RIBBON · one line", f"""              <p class="sans" style="margin:0; font-family:{SANS}; font-size:10px; line-height:15px; letter-spacing:2.5px; text-transform:uppercase; color:#E9E2D2;">{text}</p>
 """, pad="11px 20px 12px", bg="#22362B")
 
-def key_line(name, items, pad="10px 40px 26px", bg="#EFE9DC"):
-    """The flat-lay's key as one small paragraph: 1. NAME | 2. NAME | ... (each name links to its page)."""
-    sep = '<span style="color:#9C8F78;"> | </span>'
-    parts = [f'<a href="{SITE}/products/{h}" target="_blank" style="color:{INK}; text-decoration:none;">{i}. {t}</a>'
-             for i, (t, h) in enumerate(items, 1)]
-    return block(name + " · key", f"""              <p style="margin:0; font-family:{WORDMARK}; font-size:10px; line-height:17px; font-weight:500; letter-spacing:1.6px; text-transform:uppercase; color:{INK}; text-align:center;">{sep.join(parts)}</p>
+def key_line(name, items, pad="6px 34px 22px", bg="#F8F6F1"):
+    """The flat-lay's key as one small dense paragraph, as in the reference: 1. NAME | 2. NAME | ...
+    (each name links to its page)."""
+    parts = [f'<a href="{u}" target="_blank" style="color:{INK}; text-decoration:none;">{i}.&nbsp;{t}</a>'
+             for i, (t, u) in enumerate(items, 1)]
+    return block(name + " · key", f"""              <p style="margin:0; font-family:{WORDMARK}; font-size:8px; line-height:12px; font-weight:500; letter-spacing:1px; text-transform:uppercase; color:{INK}; text-align:center;">{" | ".join(parts)}</p>
 """, pad=pad, bg=bg)
 
 HL_SHOP = SITE + "/collections"
-HL_CREAM = "#EFE9DC"
+HL_CREAM = "#F8F6F1"   # the paper of the flat-lay (holiday_library.BG)
 doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="Sally's Holiday Edit",
     when="Thu Dec 10, 10:00", card="Campaign · Sally's Holiday Edit · Thu Dec 10, 10:00",
     title="Sally’s Holiday Edit", subject="Sally’s Holiday Edit: The Gifts I’m Giving This Season ✨",
     preheader="Twenty-one pieces I’d love to see unwrapped this year.",
     logic=["Audience: Engaged 90 (Vault + SALT contacts who opened or clicked), minus Do not send. Smart Sending on.",
-           "No code: full price. Numbers on the flat-lay match the key line under it."],
+           "No code: full price. Numbers on the flat-lay match the key line under it.",
+           "Every piece on the flat-lay is its own link (the picture is cut into slices: scripts/hl_flatlay.json)."],
     notes=["Hero: assets/photos/holiday-edit-hero.jpg (the model by the tree); images from scripts/holiday_library.py.",
            "Layout follows the reference Sally liked: strip, portrait with script title and button, letter, one flat-lay, key, handwritten sign-off."],
     body=ribbon("Every gift arrives in a book box")
@@ -1406,11 +1401,11 @@ doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="
           <!-- ═══════════ BLOCK: THE FLAT-LAY · every piece with its number (key below) ═══════════ -->
           <tr>
             <td bgcolor="{HL_CREAM}" style="padding:0; background-color:{HL_CREAM};">
-              <a href="{HL_SHOP}" target="_blank" style="display:block; text-decoration:none;"><img src="{IMG}hl-flatlay.jpg" width="600" height="1800" alt="Sally’s holiday pieces laid out on cream, numbered 1 to 21" style="display:block; width:100%; max-width:600px; height:auto; border:0; background-color:{HL_CREAM};"></a>
+              {flat_tree(HL_FLAT["tree"])}
             </td>
           </tr>
 """
-    + key_line("THE PIECES", [(t.upper().replace("&AMP;", "&amp;"), h) for t, h in HL_PIECES])
+    + key_line("THE PIECES", [(t.upper().replace("&AMP;", "&amp;"), u) for t, u in HL_FLAT["key"]])
     + block("SIGN-OFF · handwritten", f"""              <img src="{IMG}hl-sign.png" width="150" alt="With love, Sally" style="display:block; width:150px; height:auto; margin:0 auto; border:0;">
 """, pad="8px 40px 40px", bg=HL_CREAM)
     + cat_line())
