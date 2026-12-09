@@ -1311,7 +1311,7 @@ HE_GIFTS = [("E072", "Diamond Sprinkle Star Earrings"), ("E026", "Floating Drop 
             ("E077", "Baguette Diamond Picket Studs"), ("N053", "Reversible Black &amp; White Diamond Heart")]
 BRACELET = SITE_SET["B030"]["url"]
 doc("camp-he-holiday-edit.html", status=READY, code="HE", flow="Campaign", pos="Holiday edit",
-    when="Thu Dec 10, 10:00", card="Campaign · the holiday edit · Thu Dec 10, 10:00",
+    when="Spare (Dec 10 went to HL)", card="Campaign · the holiday edit · spare",
     title="The holiday edit", subject="What I’m Giving My Daughters This Christmas ✨",
     preheader="Plus the statement rings and talismans I’d love to see unwrapped this year.",
     logic=["Audience: Engaged 90 (Vault + SALT contacts who opened or clicked), minus Do not send. Smart Sending on.",
@@ -1344,6 +1344,74 @@ doc("camp-he-holiday-edit.html", status=READY, code="HE", flow="Campaign", pos="
     + trust_strip()
     + block("P.S. · Sally", p(f'<span style="color:{INK};">P.S.</span> Not sure what to choose? Reply with who it&rsquo;s for, '
                               "and I&rsquo;ll pick three pieces for you myself.", mb=0, size_=15, lh=25), pad="30px 56px 28px")
+    + cat_line())
+
+# HL · Thu Dec 10 · Sally's Holiday Edit. Built after a reference Sally liked (a founder's holiday edit):
+# one portrait with a script title, a short letter, then ONE numbered flat-lay of every piece with a key.
+# Ours: the pieces lie on an open antique book (the book box is the brand's signature) on green velvet,
+# and the key reads like the book's table of contents. Images: scripts/holiday_library.py.
+HL_PIECES = [("N033", "Diamond Sun Necklace"), ("R059", "Art Deco White Sapphire Ring"), ("C158", "Palm Leaf Diamond Charm"),
+             ("R114", "Fluted Diamond Cigar Band"), ("C165", "Offset Diamond Star Charm"), ("B030", "Floating Diamond Station Bracelet"),
+             ("R061", "Beaded Pav&eacute; Cigar Band"), ("C156", "Love &amp; Union Talisman"), ("E072", "Diamond Sprinkle Star Earrings"),
+             ("N055", "North Star Diamond Necklace"), ("C034", "Personalized Gemstone Pendant"), ("E026", "Floating Drop Diamond Huggies"),
+             ("R099", "Cushion Diamond Signet Ring"), ("C235", "Mother of Pearl Compass Charm"), ("N053", "Reversible Diamond Heart Necklace"),
+             ("E077", "Baguette Diamond Picket Studs"), ("C073", "Fortune Horseshoe Medallion"), ("E089", "Classic Eternity Diamond Hoops")]
+
+def ribbon(text):
+    """A thin deep-green band under the top bar: one service line, as a gift tag would say it."""
+    return block("RIBBON · one line", f"""              <p class="sans" style="margin:0; font-family:{SANS}; font-size:10px; line-height:15px; letter-spacing:2.5px; text-transform:uppercase; color:#E9E2D2;">{text}</p>
+""", pad="11px 20px 12px", bg="#22362B")
+
+def contents(name, items, pad="6px 48px 30px"):
+    """The flat-lay's key, set like the contents page of an old book: name, dotted leader, number."""
+    rows = ""
+    for i, (code, title) in enumerate(items, 1):
+        url = SITE_SET[code]["url"]
+        rows += f"""                <tr><td style="padding:0;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+                    <td valign="bottom" style="padding:7px 8px 3px 0; white-space:nowrap;"><a href="{url}" target="_blank" class="display" style="font-family:{DISPLAY}; font-size:18px; line-height:22px; color:{INK}; text-decoration:none;">{title}</a></td>
+                    <td width="100%" valign="bottom" style="padding:0 0 8px; border-bottom:1px dotted #B9A57E; font-size:0; line-height:0;">&nbsp;</td>
+                    <td width="26" valign="bottom" align="right" style="padding:7px 0 3px 8px;"><a href="{url}" target="_blank" class="display" style="font-family:{DISPLAY}; font-size:19px; line-height:22px; font-style:italic; color:{GOLD}; text-decoration:none;">{i}</a></td>
+                  </tr></table>
+                </td></tr>
+"""
+    return block(name + " · contents", eyebrow("Contents", mb=4) + h1("The pieces, by number", mb=18, size_=26)
+        + f"""              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="text-align:left;">
+{rows}              </table>
+""", pad=pad)
+
+HL_SHOP = SITE + "/collections"
+doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="Sally's Holiday Edit",
+    when="Thu Dec 10, 10:00", card="Campaign · Sally's Holiday Edit · Thu Dec 10, 10:00",
+    title="Sally’s Holiday Edit", subject="Sally’s Holiday Edit: 18 Pieces I’d Love to See Unwrapped ✨",
+    preheader="Open the book: everything I’m giving (and hoping for) this season.",
+    logic=["Audience: Engaged 90 (Vault + SALT contacts who opened or clicked), minus Do not send. Smart Sending on.",
+           "No code: full price. Pieces from Sally's December catalog plus a few favourites; numbers match the flat-lay."],
+    notes=["Hero: drop the photo in assets/photos/holiday-edit-hero.jpg and run scripts/holiday_library.py (sally-velvet stands in).",
+           "Flat-lay is drawn for now; a generated empty set (book on velvet) can replace the drawing.",
+           "Fill in Sally's last order date for Christmas delivery in the P.S."],
+    body=ribbon("Every gift arrives in our book box")
+    + hero("hl-hero.jpg", "Sally’s Holiday Edit: shop the edit", HL_SHOP)
+    + block("LETTER · Sally, on cream", f"""              <p class="display" style="margin:0 0 16px; font-family:{DISPLAY}; font-size:21px; line-height:30px; font-style:italic; color:{INK};">December has always felt like a story to me: the early dark, the lamps coming on, the books stacked by the fire. And every story worth keeping has a little gold hidden inside.</p>
+              <p class="display" style="margin:0; font-family:{DISPLAY}; font-size:21px; line-height:30px; font-style:italic; color:{INK};">So I opened my favourite book and laid out the pieces I&rsquo;d love to see unwrapped this year. Here are the gifts I&rsquo;m giving this season.</p>
+""", pad="40px 54px 36px", bg="#F6F2EA")
+    + f"""
+          <!-- ═══════════ BLOCK: THE FLAT-LAY · every piece, numbered (key below) ═══════════ -->
+          <tr>
+            <td style="padding:0;">
+              <a href="{HL_SHOP}" target="_blank" style="display:block; text-decoration:none;"><img src="{IMG}hl-flatlay.jpg" width="600" height="700" alt="Sally’s holiday pieces laid out on an open antique book on green velvet, numbered 1 to 18" style="display:block; width:100%; max-width:600px; height:auto; border:0; background-color:#22362B;"></a>
+            </td>
+          </tr>
+"""
+    + contents("THE PIECES", HL_PIECES, pad="36px 48px 26px")
+    + cta("Open the edit", HL_SHOP, pad="8px 64px 38px")
+    + picture("THE BOOK BOX", "story-bookbox.jpg", 600, 448, "A 7th &amp; Hill book box opened on a library table",
+              cap="Every piece arrives hidden inside a book. No wrapping needed.", pad="0 0 34px")
+    + block("P.S. · Sally", p(f'<span style="color:{INK};">P.S.</span> For delivery before Christmas, please order by <b>[DATE]</b>. '
+                              "Not sure what to choose? Reply with who it&rsquo;s for, and I&rsquo;ll help you pick.", mb=0, size_=15, lh=25), pad="0 56px 22px")
+    + block("SIGN-OFF · handwritten", f"""              <img src="{IMG}hl-sign.png" width="250" height="63" alt="With love, Sally" style="display:block; width:250px; height:auto; margin:0 auto; border:0;">
+              <p class="sans t-sm" style="margin:6px 0 0; font-family:{SANS}; font-size:10px; line-height:15px; letter-spacing:1.2px; text-transform:uppercase; color:{SOFT};">Sally Brooks &middot; Founder &amp; designer</p>
+""", pad="0 40px 34px")
     + cat_line())
 
 # ═════════════════════════ STAGE 4 · by Tue Nov 24 ═════════════════════════
