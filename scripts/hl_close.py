@@ -10,8 +10,8 @@ import hl_chain, hl_pieces as P
 
 # photo no. -> how to close it (see hl_chain.close); 111/112 are the two necklaces of photo 11
 CLOSE = {
-    # the snake chain is stiff: it keeps a round shape, so it can be laid as a closed collar holding other pieces
-    21: dict(circle=True, r0=740, radius=440, tex=(250, 690)),
+    # none: a drawn closure misleads about a necklace's length and clasp; every chain ends in a soft fade instead
+
 }
 
 if __name__ == "__main__":

@@ -27,6 +27,7 @@ class Table:
         self.covered = set()
         self.cuts = {}                          # id -> mask of a hanging chain's cut end (canvas coords), to be covered
         self.hot, self.nums, self.problems = [], [], []
+        self.hot_id = []                        # the laid thing each link belongs to
 
     # --- laying things down -------------------------------------------------------------------------------
     @property
@@ -61,7 +62,8 @@ class Table:
             self._hit(m, y0, y1, x0, x1, name, allow)
         reg = self.a[y0:y1, x0:x1]
         if shadow:
-            s = ndimage.gaussian_filter(m.astype(np.float32), 5)
+            dens = np.clip((1 - rgb[sl].mean(2)) / 0.22, 0, 1)      # a faded chain casts as faint a shadow as it is
+            s = ndimage.gaussian_filter(m * ndimage.maximum_filter(dens, 5), 5)
             s = ndimage.shift(s, (7, 4), order=1)
             reg *= (1 - shadow * s * (~m))[..., None]
         d = ndimage.distance_transform_edt(~m)
@@ -109,6 +111,30 @@ class Table:
             self.who[y0:y1, x0:x1][al[sl] > 0.5] = i
         return i
 
+    def link_grid(self, cell=20, reach=10):
+        """Which link each cell of the table belongs to: (grid of link numbers, 0 = bare paper; the urls).
+        A piece's link covers its own pixels (and `reach` px of paper round them); a smaller link region inside
+        a bigger one (a ring in a row of rings) wins its own pixels."""
+        urls = sorted({h[4] for h in self.hot})
+        U = np.zeros(self.who.shape, np.int16)
+        order = sorted(range(len(self.hot)), key=lambda j: -(self.hot[j][2] - self.hot[j][0]) * (self.hot[j][3] - self.hot[j][1]))
+        for j in order:
+            x0, y0, x1, y1, u = self.hot[j]
+            sub = self.who[y0:y1 + 1, x0:x1 + 1] == self.hot_id[j]
+            U[y0:y1 + 1, x0:x1 + 1][sub] = urls.index(u) + 1
+        idx = ndimage.distance_transform_edt(U == 0, return_distances=False, return_indices=True)
+        d = ndimage.distance_transform_edt(U == 0)
+        U = np.where(d <= reach, U[idx[0], idx[1]], 0)
+        h, w = U.shape[0] // cell, U.shape[1] // cell
+        blocks = U[:h * cell, :w * cell].reshape(h, cell, w, cell).transpose(0, 2, 1, 3).reshape(h, w, -1)
+        G = np.zeros((h, w), np.int16)
+        for yy in range(h):
+            for xx in range(w):
+                b = blocks[yy, xx]; b = b[b > 0]
+                if b.size > cell * cell * 0.04:
+                    G[yy, xx] = np.bincount(b).argmax()
+        return G, urls
+
     def ids(self, name):
         return [i for i, n in self.names.items() if n == name]
 
@@ -122,10 +148,10 @@ class Table:
         rgb = np.asarray(im).astype(np.float32) / 255
         m = np.asarray(mk) > 110
         m = ndimage.binary_opening(m, iterations=1)
-        fade = 12
+        ef = 12
         if n in P.GREY_SHADOW:   # its grey paper must not come along: the piece alone
             rgb = np.where(ndimage.binary_dilation(m, iterations=2)[..., None], rgb, 1.0)
-            fade = 3
+            ef = 3
         ox, oy, ox1, oy1 = box or P.ink_box(n)
         if fade:
             oy = max(oy, int(fade[0] - 0.25 * fade[1]))
@@ -137,7 +163,7 @@ class Table:
         if (xs.min() + x < MARGIN or xs.max() + x > self.W - MARGIN or ys.max() + y > self.H - MARGIN) and not (hanging and rot) \
                 or not hanging and ys.min() + y < MARGIN:
             self.problems.append(f"{name}: too near the edge")
-        i = self.lay(rgb, m, at, name, check=check, edge_ok=True, fade=fade)
+        i = self.lay(rgb, m, at, name, check=check, edge_ok=True, fade=ef)
         if hanging:   # where the chain runs out of its photo: this must end up under a cover
             c = np.zeros((oy1 - oy, ox1 - ox), np.uint8); c[:4] = 255
             c = Image.fromarray(c)
@@ -153,12 +179,12 @@ class Table:
         pd = P.pad(n)
         for h, r in links:
             if r is None or rot:
-                self.hot.append((*bb, shop(h)))
+                self.hot.append((*bb, shop(h))); self.hot_id.append(i)
             else:
                 rx0, ry0, rx1, ry1 = (round(v) for v in (x + (r[0] - ox) * k, y + (r[1] + pd - oy) * k, x + (r[2] - ox) * k, y + (r[3] + pd - oy) * k))
                 rx0, ry0, rx1, ry1 = max(rx0, bb[0]), max(ry0, bb[1]), min(rx1, bb[2]), min(ry1, bb[3])
                 if rx1 > rx0 and ry1 > ry0:
-                    self.hot.append((rx0, ry0, rx1, ry1, shop(h)))
+                    self.hot.append((rx0, ry0, rx1, ry1, shop(h))); self.hot_id.append(i)
         if num:
             self.nums.append((n, bb, m, at, num))
         self.last = i

@@ -127,9 +127,9 @@ def render(n, height=None, width=None, rot=0, box=None, solo=False, k=None, fade
         f = np.clip((Y - line) / F, 0, 1)
         f = f * f * (3 - 2 * f)
         a = 1 - (1 - a) * f[..., None]
-        m = m & (f > 0.25)
+        m = m & (f > 0.08)
         x0, y0, x1, y1 = box or ink_box(n)
-        box = (x0, max(y0, int(row - 0.25 * F)), x1, y1)
+        box = (x0, max(y0, int(row - 0.25 * F)), x1, y1)  # the wave dips 0.2F above row
     x0, y0, x1, y1 = box or ink_box(n)
     a = a[y0:y1, x0:x1]
     m = m[y0:y1, x0:x1]
