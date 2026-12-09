@@ -104,6 +104,21 @@ def letter_card(canvas, pos, rot):
     return canvas
 
 
+def note_rgba(rot=-4):
+    """Sally's note on cream card with a burgundy border (the velvet's colour), as RGBA."""
+    w, h = 320, 420
+    c = Image.new("RGB", (w, h), (251, 248, 241)); d = ImageDraw.Draw(c)
+    d.rectangle((0, 0, w - 1, h - 1), outline=(112, 20, 32), width=14)
+    d.rectangle((22, 22, w - 23, h - 23), outline=(176, 140, 82), width=2)
+    hw = font("LaBelleAurore.ttf", 26)
+    for i, t in enumerate(["My dearest,", "a little gold for", "the story you're", "still writing.", "", "Merry Christmas", "and all my love,"]):
+        d.text((40, 44 + i * 44), t, font=hw, fill=(60, 52, 46))
+    f = font("Montserrat[wght].ttf", 15, 500)
+    t = "7TH & HILL"
+    d.text((w - 44 - d.textlength(t, font=f), h - 58), t, font=f, fill=(112, 20, 32))
+    return c.convert("RGBA").rotate(rot, resample=Image.BICUBIC, expand=True)
+
+
 BG = (248, 246, 241)     # the flat-lay's paper: lighter than the old cream, so the gold keeps its own colour
 SHOP = "https://www.7thandhilljewelry.ca"
 TM = SHOP + "/collections/talismans-medallions"
