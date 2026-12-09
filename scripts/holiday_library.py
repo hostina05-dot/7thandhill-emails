@@ -21,15 +21,16 @@ OUT = ROOT / "assets" / "images"
 HERO_SRC = PH / "holiday-edit-hero.jpg"   # the model with the coupe by the tree (the user, Dec 9)
 
 CREAM = (239, 233, 220)
-W, H = 1200, 2280
+W, H = 1200, 3500
 
 # code, centre x, centre y, longer side, rotation (degrees)
-PIECES = [("N033", 235, 255, 360, -6), ("R059", 600, 190, 200, 8), ("C158", 470, 500, 270, -14),
-          ("R114", 175, 640, 190, 0), ("C165", 760, 470, 240, 10), ("B030", 900, 820, 390, -4),
-          ("R061", 520, 820, 190, -8), ("C156", 215, 1000, 240, 6), ("E072", 600, 1100, 170, 0),
-          ("N055", 390, 1340, 420, 8), ("C034", 860, 1200, 230, -6), ("E026", 1085, 1150, 160, 0),
-          ("R099", 160, 1340, 190, -10), ("C235", 690, 1520, 250, 8), ("N053", 500, 1780, 360, -6),
-          ("E077", 175, 1560, 160, 0), ("C073", 800, 1880, 240, 6), ("E089", 560, 2110, 250, 0)]
+# Sally's 20 photos (Dec 9), assets/photos/hl-pieces/NN.jpg: file no., centre x, centre y, longer side, rotation
+PIECES = [(1, 380, 210, 640, -3), (2, 245, 670, 430, 4), (3, 670, 650, 380, -6), (4, 1035, 720, 560, 3),
+          (5, 175, 1170, 500, -4), (6, 560, 1150, 430, 5), (7, 950, 1230, 410, -5),
+          (8, 330, 1660, 420, 6), (9, 720, 1650, 440, -4),
+          (10, 210, 2090, 410, -6), (11, 620, 2070, 450, 3), (12, 1015, 2060, 350, 8),
+          (13, 230, 2560, 470, -3), (14, 520, 2580, 540, 4), (15, 830, 2540, 420, -2), (16, 1110, 2580, 580, 3),
+          (17, 115, 3070, 580, -2), (18, 360, 3080, 500, 3), (19, 630, 3090, 580, -3), (20, 900, 3080, 510, 5)]
 
 
 def font(n, s, w=None):
@@ -65,8 +66,13 @@ def card(canvas, src, box, w, rot, pos, border=14, paper=(250, 247, 240)):
     return canvas
 
 
+# numbers that would sit on a neighbour's chain go just inside their own necklace instead
+NUM_SHIFT = {18: (70, 14), 19: (70, 14)}
+
+
 def piece_image(code, size, rot):
-    a = np.asarray(Image.open(R / f"{code}.jpg").convert("RGB")).astype(np.float32)
+    src = ROOT / "assets" / "photos" / "hl-pieces" / f"{code:02d}.jpg" if isinstance(code, int) else R / f"{code}.jpg"
+    a = np.asarray(Image.open(src).convert("RGB")).astype(np.float32)
     b = 20
     border = np.concatenate([a[:b].reshape(-1, 3), a[-b:].reshape(-1, 3), a[:, :b].reshape(-1, 3), a[:, -b:].reshape(-1, 3)])
     a = np.clip(a * (255 / np.median(border, 0)), 0, 255)
@@ -172,14 +178,13 @@ def flatlay():
     im = Image.fromarray(np.clip(paper, 0, 255).astype(np.uint8))
     # props first, pieces on top (as in the reference: prints, ribbon, a note, a candle)
     im = card(im, PH / "bookbox-library.jpg", (420, 540), 330, 0, (950, 60))
-    im = sprig(im, -20, 1165, -0.1, 200); im = sprig(im, -20, 1200, 0.12, 160)
+    im = sprig(im, 1230, 470, 3.0, 230); im = sprig(im, 1225, 500, 2.75, 180)
     d = ImageDraw.Draw(im)
-    for bx, by in [(150, 1160), (172, 1176), (150, 1192)]:
+    for bx, by in [(1050, 470), (1072, 452), (1070, 492)]:
         d.ellipse((bx - 13, by - 13, bx + 13, by + 13), fill=(250, 248, 244), outline=(214, 208, 198))
-    im = card(im, PH / "corner-7th-hill-1920s.jpg", (420, 330), 330, -7, (-70, 1650))
-    im = ribbon(im, [(-20 + t * 3.1, 1990 + 90 * math.sin(t / 18) + t * 1.1) for t in range(0, 120)])
-    im = letter_card(im, (865, 1330), 5)
-    im = card(im, PH / "pendant-red-book.jpg", (380, 440), 330, 3, (900, 1840))
+    im = card(im, PH / "corner-7th-hill-1920s.jpg", (420, 330), 300, 7, (950, 2960))
+    im = ribbon(im, [(20 + t * 9.5, 3430 + 35 * math.sin(t / 9)) for t in range(0, 125)])
+    im = letter_card(im, (925, 1440), 5)
     nums = []
     for i, (code, cx, cy, size, rot) in enumerate(PIECES, 1):
         pim, alpha = piece_image(code, size, rot)
@@ -188,7 +193,8 @@ def flatlay():
         region = im.crop((pos[0], pos[1], pos[0] + pim.width, pos[1] + pim.height))
         im.paste(ImageChops.multiply(region, pim), pos)
         bx = np.nonzero(np.asarray(alpha).max(0) > 60)[0]; by = np.nonzero(np.asarray(alpha).max(1) > 60)[0]
-        nums.append((i, pos[0] + bx.min() - 34, pos[1] + by.min() - 8))
+        dx, dy = NUM_SHIFT.get(i, (0, 0))
+        nums.append((i, pos[0] + bx.min() - 34 + dx, pos[1] + by.min() - 8 + dy))
     d = ImageDraw.Draw(im)
     f = font("Montserrat[wght].ttf", 26, 500)
     for i, nx, ny in nums:
