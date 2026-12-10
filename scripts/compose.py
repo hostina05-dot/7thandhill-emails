@@ -1387,16 +1387,18 @@ HL_CREAM = "#F8F6F1"   # the paper of the flat-lay (holiday_library.BG)
 doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="Sally's Holiday Edit",
     when="Thu Dec 10, 10:00", card="Campaign · Sally's Holiday Edit · Thu Dec 10, 10:00",
     title="Sally’s Holiday Edit", subject="Sally’s Holiday Edit: The Gifts I’m Giving This Season ✨",
-    preheader="Twenty-one pieces I’d love to see unwrapped this year.",
+    preheader="The pieces I’d love to see unwrapped this year, now 20% off.",
     logic=["Audience: Engaged 90 (Vault + SALT contacts who opened or clicked), minus Do not send. Smart Sending on.",
-           "No code: full price. Numbers on the flat-lay match the key line under it.",
+           "Code 7HGIFT20: 20% off, applied automatically at checkout (Sally, Dec 10). Numbers on the flat-lay match the key line under it.",
            "Every piece on the flat-lay is its own link (the picture is cut into slices: scripts/hl_flatlay.json)."],
     notes=["Hero: assets/photos/holiday-edit-hero.jpg (the model by the tree); images from scripts/holiday_library.py.",
            "Layout follows the reference Sally liked: strip, portrait with script title and button, letter, one flat-lay, key, handwritten sign-off."],
     body=ribbon("Every gift arrives in a book box")
     + hero("hl-hero.jpg", "Sally’s Holiday Edit: shop now", HL_SHOP)
-    + block("LETTER · on cream", f"""              <p class="display" style="margin:0 0 18px; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">A gift is a small story. It begins the moment you think of someone, grows while it waits under the tree, and ends in the second the ribbon comes off and their face changes. The best ones stay long after: worn every day, passed down one day, never taken off.</p>
-              <p class="display" style="margin:0; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">Here are the pieces I&rsquo;m giving this season.</p>
+    + block("LETTER · on cream", f"""              <p class="display" style="margin:0 0 18px; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">A gift is a small story. It begins the moment you think of someone, grows while it waits under the tree, and ends the second the ribbon comes off and their face changes. The best ones stay long after: worn every day, passed down one day, never taken off.</p>
+              <p class="display" style="margin:0 0 10px; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">Here are the pieces I&rsquo;m giving this season.</p>
+              <p class="display" style="margin:0 0 18px; font-family:{DISPLAY}; font-size:16px; line-height:22px; font-style:italic; color:{GOLD};">Tap any piece in the picture to shop it.</p>
+              <p class="sans" style="margin:0; font-family:{SANS}; font-size:11px; line-height:18px; letter-spacing:2px; text-transform:uppercase; color:{INK};">Use code <b style="letter-spacing:2.5px;">7HGIFT20</b> for 20% off<br><span style="font-size:10px; letter-spacing:1.5px; text-transform:none; color:{GOLD};">applied automatically at checkout</span></p>
 """, pad="40px 48px 26px", bg=HL_CREAM)
     + f"""
           <!-- ═══════════ BLOCK: THE FLAT-LAY · every piece with its number (key below) ═══════════ -->

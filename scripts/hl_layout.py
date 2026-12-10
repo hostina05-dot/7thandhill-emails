@@ -35,10 +35,10 @@ RINGS = [("14k-yellow-gold-textured-oval-onyx-signet-ring", (200, 960, 480, 1170
 L = {   # photo no. -> its links [(product, region in photo px or None for the whole piece)]
     1: RINGS,
     2: [("the-eternal-celestial-timepiece-pendant", (661, 885, 1133, 1608)), ("14k-gold-diamond-oval-compass-pendant", (951, 385, 1386, 1074)),
-        ("TM", (208, 493, 819, 1273))],
+        ("the-unexpected-journey-compass-charm", (208, 493, 819, 1273))],
     3: [("14k-gold-diamond-heart-and-key-charm", (800, 620, 1212, 1391)), ("14k-gold-quilted-high-end-fashion-handbag-locket", (217, 620, 800, 1391))],
-    4: [("paperclip-chain", None), ("carabiner-lock-with-diamonds-and-hexagonal-clasp", (600, 1045, 885, 1340)),
-        ("14k-gold-always-with-you-medallion", (600, 1340, 1010, 1830))],
+    4: [("paperclip-chain", None), ("carabiner-lock-with-diamonds-and-hexagonal-clasp", (430, 975, 690, 1250)),
+        ("14k-gold-always-with-you-medallion", (395, 1250, 735, 1675))],
     5: [("14k-gold-diamonds-by-the-yard-station-necklace", None)],
     6: [("14k-gold-praying-hands-serenity-medallion", (812, 742, 1439, 1592)), ("14k-gold-la-vie-est-belle-medallion-charm", (164, 276, 812, 1160))],
     7: [("14k-gold-art-deco-bird-greek-key-medallion", (242, 505, 775, 1156)), ("the-radiant-clover-medallion-charm", (685, 937, 1186, 1574)),
@@ -54,7 +54,7 @@ L = {   # photo no. -> its links [(product, region in photo px or None for the w
     14: [("mini-flat-mariner-chain-copy", None), ("14k-gold-7h-signature-toggle-charm-connector", (470, 660, 1020, 1140)),
          ("14k-gold-scattered-diamond-dog-tag", (590, 1140, 915, 1810))],
     15: [("14k-gold-and-lab-diamond-reimagined-double-strand-tennis-necklace", None)],
-    16: [("oval-multi-link-solid-chain", None), ("14k-gold-and-diamond-hand-push-connector-amp-talisman", (600, 1050, 805, 1350)),
+    16: [("14k-gold-mixed-bar-and-rolo-chain", None), ("14k-gold-and-diamond-hand-push-connector-amp-talisman", (600, 1050, 805, 1350)),
          ("diamond-initial-talisman-charm", (570, 1350, 900, 1720))],
     17: [("14k-gold-push-gate-forzentina-lariat-chain", None), ("14k-gold-custom-gemstone-baguette-diamond-pendant", (625, 1165, 740, 1310)),
          ("14k-gold-and-diamond-yin-yang-koi-fish-talisman", (625, 1540, 830, 1770))],
@@ -79,7 +79,7 @@ L = {   # photo no. -> its links [(product, region in photo px or None for the w
          ("14k-gold-and-diamond-lovers-tarot-card-ring", "auto")],
     25: [("14k-gold-double-butterfly-diamond-ring", "auto"), ("14k-gold-deco-ballerina-oval-lab-diamond-ring", "auto"),
          ("14k-gold-art-deco-vintage-signet-ring", "auto")],
-    26: [("RINGS", "auto"), ("the-marquise-art-deco-enamel-statement-ring-copy-1", "auto"),
+    26: [("corie-extra-large-bold-wrap-diamond-ring", "auto"), ("the-marquise-art-deco-enamel-statement-ring-copy-1", "auto"),
          ("14k-gold-luxe-pear-cut-emerald-bezel-ring", "auto"), ("14k-gold-and-diamond-fluted-ring", "auto")],
     27: [("14k-solid-gold-mahjong-dragon-tile-pendant-copy", "auto"), ("14k-solid-gold-mahjong-flower-tile-pendant-copy", "auto"),
          ("14k-solid-gold-mahjong-joker-tile-pendant-copy", "auto"), ("14k-solid-gold-mahjong-flower-tile-ring-copy-1", "auto")],
@@ -119,7 +119,7 @@ def links(n):
 # where each necklace's pendant (or, for a plain chain, the part worth showing) begins, in photo rows: the chain
 # above it is let go in a soft wave, keeping the bail and a good run of chain. The necklaces shot whole (FULL) lie
 # whole, as photographed.
-FR = {4: 1100, 5: 1500, 9: 800, 13: 1000, 14: 1040, 15: 1250, 16: 1000, 18: 1000, 20: 800,
+FR = {4: 980, 5: 1500, 9: 800, 13: 1000, 14: 1040, 15: 1250, 16: 1000, 18: 1000, 20: 800,
       21: 780, 29: 950, 30: 730, 111: 850, 112: 950}
 FULL = {17, 19, 22}
 
@@ -269,7 +269,9 @@ def build(note):
 
     # 1. the library print; beside it the pink sapphire, the dog tag, the hand-push talisman and the lockets
     card = print_card(PH / "bookbox-library.jpg", (1280, 956), 660, 3, border=16)
-    t.paste(card, (-40, 40), "the library print", depth=1.6)
+    pid = t.paste(card, (-40, 40), "the library print", depth=1.6)
+    ys, xs = np.nonzero(t.who == pid)   # the book boxes open the shop's home page
+    t.hot.append((int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()), "https://www.7thandhilljewelry.ca")); t.hot_id.append(pid)
     put(21, .24, 750, 60, fade=(60, 160))
     a = put(16, .45, 570, 40)
     b = put(14, .414, 120, 40)
@@ -285,7 +287,7 @@ def build(note):
     place(candles, "the candles", W - int(candles[1].shape[1] * 0.6), 2.0, y=band[0])
     # 3. the medallion on its carabiner, the compass and star
     new_band()
-    put(4, .416, 120)
+    put(4, .5, 120)
     put(13, .5, 600)
     # 4. a trio of rings, a little in from the edge; the number lariat, large and whole, down the right from here
     #    to the tarot rings, the knife and scissors in its loop; the two medallions under the rings
