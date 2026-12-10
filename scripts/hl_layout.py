@@ -313,14 +313,17 @@ def build(note):
     lovers = put(19, 1.07, W - 50 - int(744 * 1.07 / 1.6))
     put_in(lovers, 112, .5, fy=.22)
     put_in(lovers, 111, .48, fy=.6)
-    put(29, .23, 60)
-    put(10, .33, 70)
-    put(20, .36, 55, fade=(100, 160), lower=40)
-    put(26, .405, 50, depth=1.4, lower=60)
+    # down the left in a gentle stair (as Iryna laid it out): the hands, the hearts a step in, the fan a step
+    # further by the Lovers, the four rings back at the edge
+    top = int(np.nonzero((t.who == lovers).any(1))[0].min())
+    put(29, .196, 60, top)
+    put(10, .28, 180, top + 280)
+    put(20, .306, 330, top + 560, fade=(100, 160))
+    put(26, .344, 55, top + 1200, depth=1.4)
     put(18, .29, W - 50 - 300)
     # 8. the diamond station chain, smaller on a longer chain, with the diamond heart layered in its loop
     new_band(900)
-    chain = put(5, .45, 60, fade=(380, 220))
+    chain = put(5, .45, 60, fade=(380, 220), lower=40)
     put_in(chain, 30, .3, fy=.6, fade=(120, 220))
     # 10. the horse, whole, down the left edge to the end, the moon charms in its loop; the mahjong tiles, the
     #     compass pendants
