@@ -1032,10 +1032,11 @@ GIFT_FOR = ["For the one who keeps your secrets", "For your sister", "For yourse
 
 DISCOUNT = SITE + "/discount/" + CODE   # Shopify: opens the site with the code already applied to the cart
 
-def code_link(ink, size=22):
+def code_link(ink, size=22, code=None):
     """The code itself: a link that opens the site with the discount applied; the text can also be copied."""
-    return (f'<a href="{DISCOUNT}" target="_blank" style="font-family:{SANS}; font-size:{size}px; line-height:{size + 4}px; '
-            f'font-weight:500; letter-spacing:5px; color:{ink}; text-decoration:none;">{CODE}</a>')
+    code = code or CODE
+    return (f'<a href="{SITE}/discount/{code}" target="_blank" style="font-family:{SANS}; font-size:{size}px; line-height:{size + 4}px; '
+            f'font-weight:500; letter-spacing:5px; color:{ink}; text-decoration:none;">{code}</a>')
 
 def code_box(dark=False):
     """The sale code, framed in gold (inside the dark band)."""
@@ -1384,6 +1385,7 @@ def key_line(name, items, pad="6px 34px 22px", bg="#F8F6F1"):
 
 HL_SHOP = SITE + "/collections"
 HL_CREAM = "#F8F6F1"   # the paper of the flat-lay (holiday_library.BG)
+HL_CODE = "7HGIFT20"   # 20% off, applied automatically at checkout (Sally, Dec 10)
 doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="Sally's Holiday Edit",
     when="Thu Dec 10, 10:00", card="Campaign · Sally's Holiday Edit · Thu Dec 10, 10:00",
     title="Sally’s Holiday Edit", subject="Sally’s Holiday Edit: The Gifts I’m Giving This Season ✨",
@@ -1396,10 +1398,21 @@ doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="
     body=ribbon("Every gift arrives in a book box")
     + hero("hl-hero.jpg", "Sally’s Holiday Edit: shop now", HL_SHOP)
     + block("LETTER · on cream", f"""              <p class="display" style="margin:0 0 18px; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">A gift is a small story. It begins the moment you think of someone, grows while it waits under the tree, and ends the second the ribbon comes off and their face changes. The best ones stay long after: worn every day, passed down one day, never taken off.</p>
-              <p class="display" style="margin:0 0 10px; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">Here are the pieces I&rsquo;m giving this season.</p>
-              <p class="display" style="margin:0 0 18px; font-family:{DISPLAY}; font-size:16px; line-height:22px; font-style:italic; color:{GOLD};">Tap any piece in the picture to shop it.</p>
-              <p class="sans" style="margin:0; font-family:{SANS}; font-size:11px; line-height:18px; letter-spacing:2px; text-transform:uppercase; color:{INK};">Use code <b style="letter-spacing:2.5px;">7HGIFT20</b> for 20% off<br><span style="font-size:10px; letter-spacing:1.5px; text-transform:none; color:{GOLD};">applied automatically at checkout</span></p>
-""", pad="40px 48px 26px", bg=HL_CREAM)
+              <p class="display" style="margin:0; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">Here are the pieces I&rsquo;m giving this season.</p>
+""", pad="40px 48px 22px", bg=HL_CREAM)
+    # the gift code framed like the earlier letters' codes (Sally, Dec 10: 7HGIFT20, applied at checkout by itself)
+    + block("GIFT CODE · framed, the accent", f"""              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td align="center" style="border:1px solid {GOLD}; padding:18px 20px 16px;">
+                  {eyebrow("Your gift code", mb=8)}
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 10px;"><tr>
+                    <td align="center" bgcolor="#F6F2EA" style="background-color:#F6F2EA; border:1px dashed {GOLD}; padding:10px 24px;">{code_link(INK, code=HL_CODE)}</td>
+                  </tr></table>
+                  <p class="sans" style="margin:0 0 4px; font-family:{SANS}; font-size:14px; line-height:21px; color:{BODY};">20% off for the holidays.</p>
+                  <p class="sans" style="margin:0; font-family:{SANS}; font-size:11px; line-height:16px; color:{SOFT};">Applied automatically at checkout.</p>
+                </td></tr>
+              </table>
+              <p class="sans" style="margin:16px 0 0; font-family:{SANS}; font-size:11px; line-height:16px; color:{SOFT};">Tap any piece in the picture below to shop it.</p>
+""", pad="0 64px 26px", bg=HL_CREAM)
     + f"""
           <!-- ═══════════ BLOCK: THE FLAT-LAY · every piece with its number (key below) ═══════════ -->
           <tr>
