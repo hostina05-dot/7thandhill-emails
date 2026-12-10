@@ -1359,8 +1359,8 @@ def flat_tree(n):
     if "src" in n:
         return (f'<a href="{n["url"]}"><img src="{IMG}{n["src"]}" width="{n["w"]}" height="{n["h"]}" alt="" '
                 f'style="display:block;width:100%;height:auto;border:0"></a>')
-    tbl = '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;width:100%">'
-    td = 'style="padding:0;line-height:0;font-size:0;'
+    tbl = '<table width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;width:100%">'
+    td = 'style="line-height:0;font-size:0;'
     if n["split"] == "v":
         cells = "".join(f'<td width="{k["w"]}" {td}vertical-align:top;width:{100 * k["w"] / n["w"]:.1f}%">{flat_tree(k)}</td>' for k in n["kids"])
         return f"{tbl}<tr>{cells}</tr></table>"

@@ -221,7 +221,7 @@ def build(note):
     #    running off the page
     new_band(-10)
     put(1, .665, (W - 729) // 2)
-    candles = C.prop_cut("candles.png", 0.52)
+    candles = C.prop_cut("candles.png", 0.7)
     place(candles, "the candles", W - int(candles[1].shape[1] * 0.6), 2.0, y=band[0])
     # 3. the medallion on its carabiner, the compass and star
     new_band()
@@ -243,7 +243,7 @@ def build(note):
     bg_id = place(bag(340), "the bag", 60, 3.0)
     ys = np.nonzero((t.who == bg_id).any(1))[0]
     m7 = t.shape(7, .32)
-    put(7, .32, 470, (ys.min() + ys.max()) // 2 - m7.shape[0] // 2)
+    put(7, .32, 430, (ys.min() + ys.max()) // 2 - m7.shape[0] // 2)
     # 6. the tarot rings in a row
     new_band()
     put(24, .48, (W - 746) // 2, depth=1.4)

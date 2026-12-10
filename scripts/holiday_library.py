@@ -235,7 +235,7 @@ if __name__ == "__main__":
     fl.save(PH / "hl-flatlay-full.jpg", quality=92, subsampling=0)        # the whole picture, for review
     for f in OUT.glob("hl-flatlay*"):
         f.unlink()
-    tree, k = save_tree(fl, cut_grid(G, urls, None, tol=0.1, small=4, cap=8), SHOP + "/collections/all")
+    tree, k = save_tree(fl, cut_grid(G, urls, None, tol=0.1, small=4, cap=10), SHOP + "/collections/all")
     (ROOT / "scripts" / "hl_flatlay.json").write_text(json.dumps(dict(tree=tree, key=key), indent=1))
     print(k, "slices")
     if "--flat" not in sys.argv:
