@@ -1409,13 +1409,10 @@ doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="
           </tr>
 """
     + key_line("THE PIECES", [(t.upper().replace("&AMP;", "&amp;"), u) for t, u in HL_FLAT["key"]])
-    + block("SIGN-OFF · Sally's photo and her handwriting", f"""              <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
-                <tr>
-                  <td width="72" valign="middle" style="padding:0 18px 0 0;"><img src="{IMG}sally-avatar.png" width="72" height="72" alt="Sally Brooks" style="display:block; width:72px; height:72px; border:0;"></td>
-                  <td valign="middle"><img src="{IMG}hl-sign.png" width="150" alt="With love, Sally" style="display:block; width:150px; height:auto; border:0;"></td>
-                </tr>
-              </table>
-""", pad="8px 40px 40px", bg=HL_CREAM)
+    # one picture, not photo + signature on a cream cell: Gmail's dark mode darkens the cell but not the pictures
+    + block("SIGN-OFF · Sally's photo and her handwriting, one picture (stays cream in dark mode)",
+            f"""              <img src="{IMG}hl-signoff.jpg" width="600" alt="With love, Sally" style="display:block; width:100%; max-width:600px; height:auto; border:0;">
+""", pad="0", cls="", bg=HL_CREAM)
     + cat_line())
 
 # ═════════════════════════ STAGE 4 · by Tue Nov 24 ═════════════════════════
