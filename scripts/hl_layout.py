@@ -348,6 +348,14 @@ def build(note):
                 (fftconvolve((~inner).astype(np.float32), big[::-1, ::-1].astype(np.float32), "valid") < 0.5).any():
             break
     ring = put(31, k, W - C.MARGIN - cm.shape[1])
+    # the collar's smooth wire shows every seam between slices (each slice scales on its own on a phone), so the
+    # ring is kept in one slice down to just under its wire; the pendant hangs below it in its own
+    M = t.who == ring
+    ys, xs = np.nonzero(M)
+    pb = [h[:4] for h, i in zip(t.hot, t.hot_id) if i == ring and "oval-shaped" in h[4]][0]
+    side = np.zeros(W, bool); side[max(0, pb[0] - 40):pb[0] - 10] = True; side[pb[2] + 10:pb[2] + 40] = True
+    yb = np.nonzero(M[:, side].any(1))[0].max()
+    t.whole = [(xs.min() - 4, ys.min() - 4, xs.max() + 5, yb + 10)]
     at = t.fit_inside(ring, big, .5, .42)
     if at is None:
         t.problems.append("the note doesn't fit inside the collar")

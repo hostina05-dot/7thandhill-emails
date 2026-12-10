@@ -105,11 +105,15 @@ def flatlay():
     end = (int(np.nonzero(t.who.any(1))[0].max()) + 80 + 19) // 20 * 20
     im = im.crop((0, 0, im.width, end))
     G, urls = t.link_grid(20)
+    WHOLE[:] = [(x0 // 20, y0 // 20, -(-x1 // 20), -(-y1 // 20)) for x0, y0, x1, y1 in getattr(t, "whole", [])]
     key = [(NAMES[n][0], P_(NAMES[n][1])) for n in order]
     return im, (G[:end // 20], urls), key
 
 
-def cut_grid(G, urls, default, cell=20, tol=0.1, small=80, cap=6):
+WHOLE = []   # boxes (in cells) that no cut may run through: a thing whose every seam would show
+
+
+def cut_grid(G, urls, default, cell=20, tol=0.1, small=80, cap=6, whole=()):
     """Cut the flat-lay into nested columns and rows so each piece is its own link (image maps don't work in
     Gmail). G says which link each cell belongs to (Table.link_grid). Each cut is the straight line, across or
     down, that best keeps the links apart; a rectangle stops being cut once (all but a sliver of) its pieces
@@ -140,8 +144,13 @@ def cut_grid(G, urls, default, cell=20, tol=0.1, small=80, cap=6):
             imp = (L.sum(0) - L.max(0)) + (R.sum(0) - R.max(0))
             n = prof.shape[1]
             for c in range(1, n):
+                if any((bx0 < x0 + c < bx1 and by0 < y1 and by1 > y0) if split == "v" else
+                       (by0 < y0 + c < by1 and bx0 < x1 and bx1 > x0) for bx0, by0, bx1, by1 in whole):
+                    continue
                 cross = min(prof[:, c - 1].sum(), prof[:, c].sum())   # piece cells the cut runs through
                 cands.append((imp[c - 1], cross, abs(c - n / 2) / n, split, c))
+        if not cands:
+            return dict(box=box, url=urls[top - 1])
         lo = min(x[0] for x in cands)
         # the cuts that part the links best (within a few cells), then the one through the barest paper
         best = min((x for x in cands if x[0] <= lo + max(2, 0.02 * lab.size)), key=lambda x: (x[1], x[2]))
@@ -236,7 +245,7 @@ if __name__ == "__main__":
     fl.save(PH / "hl-flatlay-full.jpg", quality=92, subsampling=0)        # the whole picture, for review
     for f in OUT.glob("hl-flatlay*"):
         f.unlink()
-    tree, k = save_tree(fl, cut_grid(G, urls, None, tol=0.1, small=4, cap=10), SHOP + "/collections/all")
+    tree, k = save_tree(fl, cut_grid(G, urls, None, tol=0.1, small=4, cap=10, whole=WHOLE), SHOP + "/collections/all")
     (ROOT / "scripts" / "hl_flatlay.json").write_text(json.dumps(dict(tree=tree, key=key), indent=1))
     print(k, "slices")
     if "--flat" not in sys.argv:
