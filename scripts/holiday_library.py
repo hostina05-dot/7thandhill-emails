@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PH = ROOT / "assets" / "photos"
 F = ROOT / "assets" / "fonts"
 OUT = ROOT / "assets" / "images"
-HERO_SRC = PH / "holiday-edit-hero.jpg"   # the model with the coupe by the tree (the user, Dec 9)
+HERO_SRC = PH / "holiday-edit-hero.jpg"   # the model with the coupe by the tree (the user, Dec 10)
 
 CREAM = (248, 246, 241)   # the letter, key and sign-off share the flat-lay's paper
 W, H = 1200, 6150
@@ -206,6 +206,11 @@ def hero():
     im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
     x0 = (im.width - Wh) // 2
     im = im.crop((x0, 0, x0 + Wh, Hh))
+    # a touch cooler: a little red out and blue in, most in the mid-tones and shadows, so skin stays warm
+    a = np.asarray(im).astype(np.float32) / 255
+    w = (1 - a.mean(2, keepdims=True)) ** 0.7
+    a = np.clip(a * (1 + w * np.array([-0.035, -0.005, 0.045], np.float32)), 0, 1)
+    im = Image.fromarray((a * 255 + 0.5).astype(np.uint8))
     yy = np.linspace(0, 1, Hh)[:, None, None]
     veil = np.clip(1 - yy / 0.26, 0, 1) ** 1.6 * 0.5 + np.clip((yy - 0.8) / 0.2, 0, 1) ** 1.5 * 0.25
     im = Image.fromarray((np.asarray(im).astype(np.float32) * (1 - veil)).astype(np.uint8))
