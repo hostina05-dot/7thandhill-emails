@@ -38,8 +38,8 @@ def _paper_fit(a):
 
 # Two necklaces shot side by side in one photo, taken apart: virtual photo no. -> (photo, crop box)
 VIRTUAL = {111: (11, (0, 0, 720, 2000)), 112: (11, (720, 0, 1496, 2000))}
-GREY_SHADOW = {3}
-CLOSED_DIR = ROOT / "assets" / "photos" / "hl-closed"   # necklaces closed by hl_chain.py (see hl_close.py)
+GREY_SHADOW = set()
+CLEAR = {26: [(1150, 0, 1497, 900)], 28: [(0, 0, 260, 220)]}   # photo no. -> boxes dropped from its matte (another piece peeking in)
 
 
 @lru_cache(None)
@@ -55,48 +55,51 @@ def raw_photo(n):
     return a
 
 
-@lru_cache(None)
-def raw_ink(n):
-    """Where the pieces are in the photo as shot (no shadows): a boolean mask."""
-    a = raw_photo(n)
-    sat = a.max(2) - a.min(2)
-    if n in GREY_SHADOW:   # a photo whose grey contact shadow would pass for metal: gold and dark only
-        m = (sat > 0.15) | (a.max(2) < 0.45)
-        m = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=3))
-    else:
-        m = (a.min(2) < 0.80) | (sat > 0.10)
-    m = ndimage.binary_opening(m, iterations=1)
-    return m
-
-
 def pad(n):
-    """Rows added above photo n when its necklace was closed (link regions in photo px shift down by this)."""
-    f = CLOSED_DIR / f"{n:03d}.json"
-    return json.loads(f.read_text())["pad"] if f.exists() else 0
+    return 0
+
+
+def photo(n):
+    return raw_photo(n)
+
+
+CUT = ROOT / "assets" / "photos" / "hl-cut"        # each photo's alpha matte (BiRefNet, see hl_cut.py)
 
 
 @lru_cache(None)
-def photo(n):
-    """Photo n flattened, with its necklace closed into a whole loop where it ran out of the photo."""
-    f = CLOSED_DIR / f"{n:03d}.png"
-    if f.exists():
-        return np.asarray(Image.open(f).convert("RGB")).astype(np.float32) / 255
-    return raw_photo(n)
+def alpha(n):
+    """How much of each pixel of photo n is jewellery (0..1), from its BiRefNet matte."""
+    if n in VIRTUAL:
+        src, (x0, y0, x1, y1) = VIRTUAL[n]
+        return alpha(src)[y0:y1, x0:x1]
+    a = np.asarray(Image.open(CUT / f"{n:02d}.png").convert("L")).astype(np.float32) / 255
+    for x0, y0, x1, y1 in CLEAR.get(n, ()):   # bits of other things at the photo's edge
+        a[y0:y1, x0:x1] = 0
+    return a
+
+
+@lru_cache(None)
+def fg(n):
+    """Photo n's jewellery colours with the paper taken out of its soft edge pixels (un-mixed from white),
+    so an edge laid on any ground keeps the metal's colour instead of a pale halo."""
+    if n in VIRTUAL:
+        src, (x0, y0, x1, y1) = VIRTUAL[n]
+        return fg(src)[y0:y1, x0:x1]
+    a = raw_photo(n)
+    al = alpha(n)[..., None]
+    f = np.clip((a - (1 - al)) / np.maximum(al, 0.05), 0, 1)
+    return np.where(al > 0.04, f, a)
 
 
 @lru_cache(None)
 def ink(n):
-    f = CLOSED_DIR / f"{n:03d}-mask.png"
-    if f.exists():
-        return ndimage.binary_opening(np.asarray(Image.open(f)) > 127, iterations=1)
-    return raw_ink(n)
+    return alpha(n) > 0.4
 
 
 def ink_box(n, pad=10):
     ys, xs = np.nonzero(ink(n))
-    y0, y1 = np.percentile(ys, [0.05, 99.95]).astype(int); x0, x1 = np.percentile(xs, [0.05, 99.95]).astype(int)
-    a = photo(n)
-    return max(0, x0 - pad), max(0, y0 - pad), min(a.shape[1], x1 + pad), min(a.shape[0], y1 + pad)
+    h, w = ink(n).shape
+    return max(0, xs.min() - pad), max(0, ys.min() - pad), min(w, xs.max() + pad), min(h, ys.max() + pad)
 
 
 def components(n, min_frac=0.01, join=12):
@@ -112,44 +115,70 @@ def components(n, min_frac=0.01, join=12):
     return [b for _, b in sorted(boxes, reverse=True)]
 
 
+def wave_fade(shape, row, F):
+    """1 below a gently waving line round `row`, 0 above it, a smooth F px ramp between."""
+    Y, X = np.mgrid[0:shape[0], 0:shape[1]]
+    line = row + 0.12 * F * np.sin(X / 47.0) + 0.08 * F * np.sin(X / 113.0 + 1.3)
+    f = np.clip((Y - line) / F, 0, 1)
+    return f * f * (3 - 2 * f)
+
+
+def scale_planes(chans, rot=0, k=None, height=None, width=None):
+    """Float planes turned and resized together (Lanczos); returns (HxWxC, scale)."""
+    ims = [Image.fromarray(np.ascontiguousarray(c, np.float32), "F") for c in chans]
+    if rot:
+        ims = [i.rotate(rot, resample=Image.BICUBIC, expand=True) for i in ims]
+    w, h = ims[0].size
+    k = k or (height / h if height else width / w)
+    size = (max(1, round(w * k)), max(1, round(h * k)))
+    return np.stack([np.asarray(i.resize(size, Image.LANCZOS)) for i in ims], -1), k
+
+
 def render(n, height=None, width=None, rot=0, box=None, solo=False, k=None, fade=None):
-    """Photo n cut to its pieces (or to box), turned rot degrees, sized (k: scale, or height/width);
-    returns (RGB image, mask, scale). solo: only the biggest piece in the box; the rest becomes paper.
-    fade=(row, length): the chain above `row` is let go and fades out over `length` px below it, along a
-    gently waving line, so a necklace too long for the page ends softly instead of at a hard edge.
-    Turned and sized from the full-resolution photo, then lightly sharpened."""
-    a = photo(n)
-    m = ink(n)
+    """Photo n cut out along its matte (or the part `box` of it), turned rot degrees, sized (k: scale, or
+    height/width). Returns (premultiplied RGB float HxWx3, alpha HxW, scale).
+    solo: only the biggest piece in the box. fade=(row, length): the chain above `row` is let go and fades
+    out over `length` px below it along a gently waving line (a necklace too long for the page ends softly)."""
+    F = fg(n)
+    al = alpha(n)
     if fade:
-        row, F = fade
-        Y, X = np.mgrid[0:a.shape[0], 0:a.shape[1]]
-        line = row + 0.12 * F * np.sin(X / 47.0) + 0.08 * F * np.sin(X / 113.0 + 1.3)
-        f = np.clip((Y - line) / F, 0, 1)
-        f = f * f * (3 - 2 * f)
-        a = 1 - (1 - a) * f[..., None]
-        m = m & (f > 0.08)
+        row, L = fade
+        al = al * wave_fade(al.shape, row, L)
         x0, y0, x1, y1 = box or ink_box(n)
-        box = (x0, max(y0, int(row - 0.25 * F)), x1, y1)  # the wave dips 0.2F above row
+        box = (x0, max(y0, int(row - 0.25 * L)), x1, y1)
     x0, y0, x1, y1 = box or ink_box(n)
-    a = a[y0:y1, x0:x1]
-    m = m[y0:y1, x0:x1]
+    F = F[y0:y1, x0:x1]; al = al[y0:y1, x0:x1]
     if solo:
-        lab, k_ = ndimage.label(ndimage.binary_dilation(m, iterations=12))
+        lab, k_ = ndimage.label(ndimage.binary_dilation(al > 0.3, iterations=12))
         if k_ > 1:
             big = np.argmax(ndimage.sum(np.ones_like(lab), lab, range(1, k_ + 1))) + 1
-            keep = ndimage.binary_dilation(lab == big, iterations=20)
-            a = np.where(keep[..., None], a, 1.0)
-            m = m & keep
-    im = Image.fromarray((a * 255 + 0.5).astype(np.uint8))
-    mk = Image.fromarray((m * 255).astype(np.uint8))
-    if rot:
-        im = im.rotate(rot, resample=Image.BICUBIC, expand=True, fillcolor=(255, 255, 255))
-        mk = mk.rotate(rot, resample=Image.BILINEAR, expand=True, fillcolor=0)
-    k = k or (height / im.height if height else width / im.width)
-    size = (max(1, round(im.width * k)), max(1, round(im.height * k)))
-    im = im.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.0, percent=60, threshold=2))
-    mk = mk.resize(size, Image.BILINEAR)
-    return im, mk, k
+            al = al * ndimage.binary_dilation(lab == big, iterations=20)
+    P = F * al[..., None]
+    arr, k = scale_planes([P[..., 0], P[..., 1], P[..., 2], al], rot, k, height, width)
+    al = np.clip(arr[..., 3], 0, 1)
+    P = arr[..., :3]
+    P = P + 0.55 * (P - ndimage.gaussian_filter(P, (0.9, 0.9, 0)))      # the photo's own crispness back
+    return np.clip(P, 0, al[..., None]), al, k
+
+
+PROP_CUT = ROOT / "assets" / "photos" / "hl-props-cut"   # props' BiRefNet mattes
+
+
+def prop_rgba(name, height=None, width=None, k=None, rot=0, box=None):
+    """A prop photo cut out along its BiRefNet matte, as (premultiplied RGB, alpha) at the given size."""
+    im = Image.open(PROPS / name).convert("RGB")
+    a = np.asarray(im).astype(np.float32) / 255
+    al = np.asarray(Image.open(PROP_CUT / (Path(name).stem + ".png")).convert("L")).astype(np.float32) / 255
+    if box:
+        x0, y0, x1, y1 = box
+        a, al = a[y0:y1, x0:x1], al[y0:y1, x0:x1]
+    ys, xs = np.nonzero(al > 0.1)
+    sl = (slice(max(0, ys.min() - 4), ys.max() + 5), slice(max(0, xs.min() - 4), xs.max() + 5))
+    a, al = a[sl], al[sl]
+    P = a * al[..., None]
+    arr, k = scale_planes([P[..., 0], P[..., 1], P[..., 2], al], rot, k, height, width)
+    al = np.clip(arr[..., 3], 0, 1)
+    return np.clip(arr[..., :3], 0, al[..., None]), al
 
 
 PROPS = ROOT / "assets" / "photos" / "hl-props"

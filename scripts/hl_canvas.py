@@ -20,8 +20,7 @@ MARGIN = 50     # nothing comes nearer the edge than this
 class Table:
     def __init__(self, W, H, bg):
         self.W, self.H = W, H
-        rng = np.random.default_rng(3)
-        self.a = np.ones((H, W, 3), np.float32) * (np.array(bg, np.float32) / 255) + rng.normal(0, 1.1 / 255, (H, W, 1)).astype(np.float32)
+        self.a = ground(W, H, bg)
         self.who = np.zeros((H, W), np.int16)  # what is laid where: 0 paper, else the id of the thing
         self.names = {}
         self.covered = set()
@@ -47,10 +46,28 @@ class Table:
             ids, cnt = np.unique(w, return_counts=True)
             self.problems.append(f"{name}: touches " + ", ".join(f"{self.names[i]} ({c})" for i, c in zip(ids, cnt)))
 
-    def lay(self, rgb, mask, at, name, check=True, fade=12, shadow=0.16, edge_ok=False, allow=()):
-        """Lay a cut-out (rgb float 0..1 on white, mask bool) with its top-left at `at`, by multiply."""
+    def shade(self, al, at, depth=1.0):
+        """The shadow thing `al` (alpha, top-left at `at`) casts on what is already down, drawn from its own
+        outline: a tight contact shadow where it touches the table, a soft one a little down and right (one low
+        light from the top-left for everything) and a wide faint one. depth: how far it stands off the table."""
         x, y = at
-        h, w = mask.shape
+        pad = int(34 * depth) + 8
+        A = np.pad(al, pad)
+        s = np.zeros_like(A)
+        for blur, dx, dy, op in ((1.1, 1, 1, 0.30), (3.5 * depth, 2 * depth, 3 * depth, 0.20), (13 * depth, 6 * depth, 10 * depth, 0.10)):
+            g = ndimage.gaussian_filter(A, blur)
+            g = np.roll(np.roll(g, int(round(dy)), 0), int(round(dx)), 1)
+            s = 1 - (1 - s) * (1 - op * g)
+        X0, Y0 = x - pad, y - pad
+        x0, y0, x1, y1 = max(0, X0), max(0, Y0), min(self.W, X0 + A.shape[1]), min(self.H, Y0 + A.shape[0])
+        s = s[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0]
+        self.a[y0:y1, x0:x1] *= 1 - s[..., None] * SHADOW_TINT
+
+    def lay(self, P, al, at, name, check=True, depth=1.0, edge_ok=False, allow=(), occupy=True):
+        """Lay a cut-out (premultiplied RGB, alpha) with its top-left at `at`: its shadow first, then the thing."""
+        x, y = at
+        h, w = al.shape
+        mask = al > 0.4
         if not edge_ok:
             ys, xs = np.nonzero(mask)
             if xs.min() + x < MARGIN or xs.max() + x > self.W - MARGIN or ys.max() + y > self.H - MARGIN or (ys.min() + y < MARGIN):
@@ -60,56 +77,23 @@ class Table:
         m = mask[sl]
         if check:
             self._hit(m, y0, y1, x0, x1, name, allow)
+        if depth:
+            self.shade(al, at, depth)
         reg = self.a[y0:y1, x0:x1]
-        if shadow:
-            dens = np.clip((1 - rgb[sl].mean(2)) / 0.22, 0, 1)      # a faded chain casts as faint a shadow as it is
-            s = ndimage.gaussian_filter(m * ndimage.maximum_filter(dens, 5), 5)
-            s = ndimage.shift(s, (7, 4), order=1)
-            reg *= (1 - shadow * s * (~m))[..., None]
-        d = ndimage.distance_transform_edt(~m)
-        wgt = np.clip(1 - d / fade, 0, 1) ** 1.6
-        reg *= 1 - wgt[..., None] * (1 - rgb[sl])
-        i = self._new(name)
-        self.who[y0:y1, x0:x1][m] = i
-        return i
-
-    def paste(self, rgba, at, name, check=True, sh=(10, 16, 14, 0.30), occupy=True, covers=()):
-        """Lay an opaque thing (a card, the box, a ribbon) as RGBA, with its own drop shadow."""
-        x, y = at
-        arr = np.asarray(rgba).astype(np.float32) / 255
-        h, w = arr.shape[:2]
-        x0, y0, x1, y1 = max(0, x), max(0, y), min(self.W, x + w), min(self.H, y + h)
-        sl = (slice(y0 - y, y1 - y), slice(x0 - x, x1 - x))
-        al = arr[..., 3]
-        covers = [self.ids(c) for c in covers]
-        covers = [i for c in covers for i in c]
-        if check:
-            self._hit(al[sl] > 0.5, y0, y1, x0, x1, name, allow=covers)
-        self.covered |= set(covers)
-        for c in covers:   # a covered chain's cut end must be well inside the cover
-            cy, cx = np.nonzero(self.cuts[c])
-            ok = (cx >= x0) & (cx < x1) & (cy >= y0) & (cy < y1)
-            inside = np.zeros(cy.shape, bool)
-            inside[ok] = ndimage.binary_erosion(al > 0.5, iterations=14)[cy[ok] - y, cx[ok] - x]
-            if not inside.all():
-                self.problems.append(f"{name}: leaves {(~inside).sum()} px of {self.names[c]}'s cut chain showing")
-        if sh:
-            dx, dy, blur, op = sh
-            pad = 3 * blur
-            big = np.zeros((h + 2 * pad, w + 2 * pad), np.float32)
-            big[pad:pad + h, pad:pad + w] = al
-            big = ndimage.gaussian_filter(big, blur)
-            sx0, sy0 = x - pad + dx, y - pad + dy
-            X0, Y0, X1, Y1 = max(0, sx0), max(0, sy0), min(self.W, sx0 + big.shape[1]), min(self.H, sy0 + big.shape[0])
-            s = big[Y0 - sy0:Y1 - sy0, X0 - sx0:X1 - sx0]
-            self.a[Y0:Y1, X0:X1] *= (1 - op * s)[..., None]
-        reg = self.a[y0:y1, x0:x1]
-        A = al[sl][..., None]
-        reg[:] = reg * (1 - A) + arr[sl][..., :3] * A
+        reg[:] = P[sl] + reg * (1 - al[sl][..., None])
         i = self._new(name)
         if occupy:
-            self.who[y0:y1, x0:x1][al[sl] > 0.5] = i
+            self.who[y0:y1, x0:x1][m] = i
         return i
+
+    def paste(self, thing, at, name, check=True, depth=2.0, occupy=True, covers=()):
+        """Lay a prop (an RGBA image, or (premultiplied RGB, alpha)) with its drawn shadow."""
+        if isinstance(thing, Image.Image):
+            arr = np.asarray(thing.convert("RGBA")).astype(np.float32) / 255
+            al = arr[..., 3]; P = arr[..., :3] * al[..., None]
+        else:
+            P, al = thing
+        return self.lay(P, al, at, name, check=check, depth=depth, edge_ok=True, occupy=occupy)
 
     def link_grid(self, cell=20, reach=10):
         """Which link each cell of the table belongs to: (grid of link numbers, 0 = bare paper; the urls).
@@ -139,19 +123,13 @@ class Table:
         return [i for i, n in self.names.items() if n == name]
 
     # --- pieces ------------------------------------------------------------------------------------------
-    def piece(self, n, at, k, links, box=None, solo=False, rot=0, num=True, check=True, name=None, shop=None, crop_top=0, fade=None):
+    def piece(self, n, at, k, links, box=None, solo=False, rot=0, num=True, check=True, name=None, shop=None, crop_top=0, fade=None, depth=1.0):
         """Photo n (or the part `box` of it) at scale k, turned rot, top-left at `at`. crop_top: start the photo
         that far down (a hanging chain's top goes under its cover anyway)."""
         if crop_top or box:
             bx = list(box or P.ink_box(n)); bx[1] = max(bx[1], crop_top); box = tuple(bx)
-        im, mk, k = P.render(n, k=k, box=box, solo=solo, rot=rot, fade=fade)
-        rgb = np.asarray(im).astype(np.float32) / 255
-        m = np.asarray(mk) > 110
-        m = ndimage.binary_opening(m, iterations=1)
-        ef = 12
-        if n in P.GREY_SHADOW:   # its grey paper must not come along: the piece alone
-            rgb = np.where(ndimage.binary_dilation(m, iterations=2)[..., None], rgb, 1.0)
-            ef = 3
+        pm, al, k = P.render(n, k=k, box=box, solo=solo, rot=rot, fade=fade)
+        m = al > 0.4
         ox, oy, ox1, oy1 = box or P.ink_box(n)
         if fade:
             oy = max(oy, int(fade[0] - 0.25 * fade[1]))
@@ -163,7 +141,7 @@ class Table:
         if (xs.min() + x < MARGIN or xs.max() + x > self.W - MARGIN or ys.max() + y > self.H - MARGIN) and not (hanging and rot) \
                 or not hanging and ys.min() + y < MARGIN:
             self.problems.append(f"{name}: too near the edge")
-        i = self.lay(rgb, m, at, name, check=check, edge_ok=True, fade=ef)
+        i = self.lay(pm, al, at, name, check=check, edge_ok=True, depth=depth)
         if hanging:   # where the chain runs out of its photo: this must end up under a cover
             c = np.zeros((oy1 - oy, ox1 - ox), np.uint8); c[:4] = 255
             c = Image.fromarray(c)
@@ -193,8 +171,8 @@ class Table:
     # --- finding room ------------------------------------------------------------------------------------
     @staticmethod
     def shape(n, k, box=None, solo=False, rot=0, fade=None):
-        im, mk, k = P.render(n, k=k, box=box, solo=solo, rot=rot, fade=fade)
-        return ndimage.binary_opening(np.asarray(mk) > 110, iterations=1)
+        pm, al, k = P.render(n, k=k, box=box, solo=solo, rot=rot, fade=fade)
+        return al > 0.4
 
     def drop(self, m, x, y0, gap=None):
         """The highest y >= y0 at which mask m, its left at x, keeps `gap` clear of everything laid."""
@@ -293,79 +271,34 @@ class Table:
 
 
 # --- things on the table ---------------------------------------------------------------------------------
-def prop_cut(name, k, box=None, thr=0.07, rot=0):
-    """A prop shot on white (bow, candles, seal), flattened, as (rgb, mask) at scale k."""
-    a = P.prop(name)
-    if box:
-        a = a[box[1]:box[3], box[0]:box[2]]
-    m = (1 - a.min(2)) > thr
-    m = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=3))
-    lab, n = ndimage.label(m)
-    if n > 1:
-        sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
-        m = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > sizes.max() * 0.02])
-    im = Image.fromarray((a * 255 + .5).astype(np.uint8)); mk = Image.fromarray((m * 255).astype(np.uint8))
-    if rot:
-        im = im.rotate(rot, resample=Image.BICUBIC, expand=True, fillcolor=(255, 255, 255))
-        mk = mk.rotate(rot, resample=Image.BILINEAR, expand=True, fillcolor=0)
-    size = (round(im.width * k), round(im.height * k))
-    im = im.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.0, 50, 2))
-    mk = np.asarray(mk.resize(size, Image.BILINEAR)) > 128
-    a = np.asarray(im).astype(np.float32) / 255
-    a = np.where(mk[..., None], a, 1.0)
-    return a, mk
+SHADOW_TINT = np.array([0.80, 0.88, 1.0], np.float32)   # shadows on warm paper darken blue most: warm, not grey
 
 
-def velvet(width, thick):
-    """A length of the burgundy velvet ribbon from Sally's ribbon photo, as RGBA: the two straight runs either
-    side of the bow, each column straightened, laid end to end and mirrored so the joins don't show."""
-    src = np.asarray(Image.open(P.PROPS / "ribbon-bow.png").convert("RGB")).astype(np.float32) / 255
-    bgl = np.median(src[300:320, 20:180].mean(2))
-    cols = []
-    for x in list(range(4, 196)) + list(range(612, 796)):
-        col = src[300:450, x]
-        al = np.clip((bgl - col.mean(1)) / (bgl - 0.35), 0, 1)
-        ys = np.nonzero(al > 0.5)[0]
-        t, b = max(0, ys.min() - 3), ys.max() + 4
-        c = Image.fromarray((src[300 + t:300 + b, x] * 255).astype(np.uint8)[:, None, :]).resize((1, 96), Image.BICUBIC)
-        a = Image.fromarray((al[t:b] * 255).astype(np.uint8)[:, None]).resize((1, 96), Image.BICUBIC)
-        cc = np.asarray(c)[:, 0].astype(np.float32)
-        cc[:8] = cc[8]; cc[-8:] = cc[-9]          # the edge rows carry the white ground: use the velvet's own colour
-        cols.append(np.dstack([cc[:, None, :], np.asarray(a)[:, :1, None].astype(np.float32)])[:, 0])
-    run = np.stack(cols, 1)                        # 96 x n x 4
-    seg = Image.fromarray(run.astype(np.uint8), "RGBA")
-    seg = seg.resize((round(seg.width * thick / 78), thick), Image.BICUBIC)
-    out = Image.new("RGBA", (width, thick))
-    x, flip = 0, False
-    while x < width:
-        out.paste(seg.transpose(Image.FLIP_LEFT_RIGHT) if flip else seg, (x, 0))
-        x += seg.width; flip = not flip
-    return out
+def ground(W, H, bg, seed=5):
+    """Warm ivory linen-paper: fine crossing fibres, a little slub and soft mottling, lit a touch more at the
+    top. Busy enough at the finest scale that no cut edge or shadow reads as drawn, quiet enough to be plain."""
+    rng = np.random.default_rng(seed)
+    def nz(shape, sig):
+        n = ndimage.gaussian_filter(rng.normal(size=shape).astype(np.float32), sig)
+        return n / n.std()
+    t = 0.005 * nz((H, W), (1.2, 6)) + 0.005 * nz((H, W), (6, 1.2))
+    t += 0.004 * nz((H, W), (1.4, 26))
+    m = nz((H // 8 + 1, W // 8 + 1), 9)
+    t += 0.0060 * np.asarray(Image.fromarray(m).resize((W, H), Image.BICUBIC))
+    return np.clip((np.array(bg, np.float32) / 255) * (1 + t)[..., None], 0, 1).astype(np.float32)
 
 
-def bow(height):
-    """The velvet bow with long tails (bow.png), cut out, as (rgb, mask)."""
-    a = P.prop("bow.png")
-    return prop_cut("bow.png", height / a.shape[0])
-
-
-def box_lid(width, rot):
-    """The 7th & Hill gift box seen from above: the lid face cut from Sally's box photo, straightened."""
-    im = P.cutout_prop("boxes.jpg", width=width, quad=[(1312, 642), (1607, 650), (1605, 1000), (1312, 975)], out=(700, 700), rot=rot)
-    return im
+def prop_cut(name, k, box=None, thr=None, rot=0):
+    """A prop cut out along its BiRefNet matte, as (premultiplied RGB, alpha) at scale k."""
+    return P.prop_rgba(name, k=k, box=box, rot=rot)
 
 
 def bag(height):
-    return P.cutout_prop("bag.png", height=height)
+    return P.prop_rgba("bag.png", height=height)
 
 
-def rgba_cut(name, k, box=None, rot=0, thr=0.07, soft=1.2):
-    """A prop shot on white as an opaque RGBA cut-out (it can lie over a chain's end)."""
-    a, m = prop_cut(name, k, box=box, thr=thr, rot=rot)
-    al = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(soft))
-    im = Image.fromarray((a * 255 + .5).astype(np.uint8)).convert("RGBA")
-    im.putalpha(al)
-    return im
+def rgba_cut(name, k, box=None, rot=0, thr=None, soft=None):
+    return P.prop_rgba(name, k=k, box=box, rot=rot)
 
 
 def print_card(src, box, w, rot, border=14, paper=(250, 247, 240)):
@@ -380,22 +313,3 @@ def print_card(src, box, w, rot, border=14, paper=(250, 247, 240)):
     im = ImageOps.expand(im, border, fill=paper).convert("RGBA")
     k = w / im.width
     return im.resize((w, round(im.height * k)), Image.LANCZOS).rotate(rot, resample=Image.BICUBIC, expand=True)
-
-
-def velvet_pad(w, h, rot, r=26):
-    """A small padded velvet jewellery tray cut from Sally's velvet swatch: rounded corners, edges rolled
-    darker so it reads as padded, as RGBA."""
-    src = Image.open(P.PROPS / "velvet.jpg").convert("RGB")
-    k = max(w / src.width, h / src.height) * 1.6
-    src = src.resize((round(src.width * k), round(src.height * k)), Image.LANCZOS)
-    x0, y0 = (src.width - w) // 2, (src.height - h) // 2
-    a = np.asarray(src.crop((x0, y0, x0 + w, y0 + h))).astype(np.float32) / 255
-    yy, xx = np.mgrid[0:h, 0:w]
-    dd = np.minimum.reduce([xx, yy, w - 1 - xx, h - 1 - yy]).astype(np.float32)
-    a *= (0.62 + 0.38 * np.clip(dd / 26, 0, 1) ** 0.6)[..., None]
-    a *= (1.08 - 0.16 * (yy / h))[..., None]            # light from the top
-    mk = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mk).rounded_rectangle((0, 0, w - 1, h - 1), r, fill=255)
-    im = Image.fromarray(np.clip(a * 255, 0, 255).astype(np.uint8)).convert("RGBA")
-    im.putalpha(mk.filter(ImageFilter.GaussianBlur(1)))
-    return im.rotate(rot, resample=Image.BICUBIC, expand=True)

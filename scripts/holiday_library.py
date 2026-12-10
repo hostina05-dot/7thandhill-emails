@@ -79,6 +79,15 @@ NAMES = {
     19: ("Lovers Tarot &amp; Enamel Initial", "14k-gold-and-diamond-lovers-tarot-pendant"),
     20: ("Sunburst Fan &amp; Striped Initial", "14k-gold-diamond-art-deco-sunburst-fan-pendant"),
     21: ("Art Deco Pink Sapphire Necklace", "14k-gold-art-deco-pink-sapphire-and-diamond-necklace"),
+    22: ("Diamond Horse &amp; Fortune Horseshoe", "14k-gold-diamond-horse-pendant"),
+    23: ("Pavé, Baguette Panel &amp; Three-Stone Rings", "scattered-diamond-clara-ring"),
+    24: ("Tarot Card Rings", "14k-gold-and-diamond-star-tarot-card-ring"),
+    25: ("Butterfly, Ballerina &amp; Deco Signet Rings", "14k-gold-double-butterfly-diamond-ring"),
+    26: ("Pavé Triangle, Marquise Muse, Emerald &amp; Fluted Rings", "the-marquise-art-deco-enamel-statement-ring-copy-1"),
+    27: ("Mahjong Tile Pendants", "14k-solid-gold-mahjong-joker-tile-pendant-copy"),
+    28: ("Pocket Knife &amp; Working Scissors Charms", "pocket-knife"),
+    29: ("Holding Hands &amp; Pinky Promise Necklaces", "14k-gold-holding-hands-necklace"),
+    30: ("Large Diamond Heart Necklace", "large-diamond-heart-necklace"),
     111: ("Celestial Compass Necklace", "the-celestial-compass-medallion-necklace"),
     112: ("Star of David Necklace", "the-radiant-star-of-david-necklace"),
 }
@@ -99,7 +108,7 @@ def flatlay():
     return im, (G[:end // 20], urls), key
 
 
-def cut_grid(G, urls, default, cell=20, tol=0.06, small=48):
+def cut_grid(G, urls, default, cell=20, tol=0.1, small=80):
     """Cut the flat-lay into nested columns and rows so each piece is its own link (image maps don't work in
     Gmail). G says which link each cell belongs to (Table.link_grid). Each cut is the straight line, across or
     down, that best keeps the links apart; a rectangle stops being cut once (all but a sliver of) its pieces
@@ -165,7 +174,7 @@ def save_tree(im, tree, default):
         if "kids" in n:
             return dict(out, split=n["split"], kids=[walk(k) for k in n["kids"]])
         name = f"hl-fl-{count[0]:03d}.jpg"; count[0] += 1
-        im.crop(n["box"]).save(OUT / name, quality=90, subsampling=0, optimize=True)
+        im.crop(n["box"]).save(OUT / name, quality=86, subsampling=0, optimize=True, progressive=True)
         return dict(out, src=name, url=n["url"] or default)
 
     t = walk(tree)

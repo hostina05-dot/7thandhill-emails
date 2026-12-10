@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 import hl_canvas as C
 import hl_pieces as P
-from hl_canvas import Table, print_card, rgba_cut, box_lid, bag
+from hl_canvas import Table, print_card, rgba_cut, bag
 
 W, H = 1200, 12000
 
@@ -59,6 +59,28 @@ L = {   # photo no. -> its links [(product, region in photo px or None for the w
     21: [("14k-gold-art-deco-pink-sapphire-and-diamond-necklace", None)],
     111: [("the-celestial-compass-medallion-necklace", None)],
     112: [("the-radiant-star-of-david-necklace", None)],
+    # the new photos (Dec 9): the separate pieces in each, left to right ("auto": found from the matte)
+    22: [("14k-gold-diamond-horse-pendant", None), ("the-fortune-horseshoe-medallion-charm", (660, 1690, 880, 1900))],
+    23: [("scattered-diamond-clara-ring", "auto"), ("14k-gold-art-deco-baguette-panel-ring", "auto"),
+         ("14k-gold-three-stone-bezel-ring-in-lab-diamond-or-white-topaz", "auto")],
+    24: [("14k-gold-and-diamond-star-tarot-card-ring", "auto"), ("14k-gold-and-diamond-world-tarot-card-ring", "auto"),
+         ("14k-gold-moon-tarot-card-ring", "auto"), ("14k-gold-and-diamond-sun-tarot-card-ring-copy", "auto"),
+         ("14k-gold-and-diamond-lovers-tarot-card-ring", "auto")],
+    25: [("14k-gold-double-butterfly-diamond-ring", "auto"), ("14k-gold-deco-ballerina-oval-lab-diamond-ring", "auto"),
+         ("14k-gold-art-deco-vintage-signet-ring", "auto")],
+    26: [("RINGS", "auto"), ("the-marquise-art-deco-enamel-statement-ring-copy-1", "auto"),
+         ("14k-gold-luxe-pear-cut-emerald-bezel-ring", "auto"), ("14k-gold-and-diamond-fluted-ring", "auto")],
+    27: [("14k-solid-gold-mahjong-dragon-tile-pendant-copy", "auto"), ("14k-solid-gold-mahjong-flower-tile-pendant-copy", "auto"),
+         ("14k-solid-gold-mahjong-joker-tile-pendant-copy", "auto"), ("14k-solid-gold-mahjong-flower-tile-ring-copy-1", "auto")],
+    28: [("pocket-knife", "auto"), ("the-14k-gold-working-scissors-charm", "auto")],
+    29: [("14k-gold-holding-hands-necklace", "auto"), ("14k-gold-pinky-promise-necklace", "auto")],
+    30: [("large-diamond-heart-necklace", None)],
+}
+BOXES = {   # photo no. -> its pieces' boxes in photo px, left to right, where the matte alone can't part them
+    23: [(290, 781, 680, 1080), (470, 950, 860, 1212), (880, 847, 1309, 1193)],
+    24: [(28 + 312 * i, 761, 28 + 312 * (i + 1), 1221) for i in range(5)],
+    25: [(265, 814, 690, 1100), (650, 830, 930, 1100), (900, 920, 1268, 1161)],
+    26: [(143, 908, 500, 1260), (380, 1040, 730, 1389), (730, 1090, 1060, 1350), (960, 980, 1341, 1340)],
 }
 SOLO = {  # the separate pieces of a set photo, laid apart: (photo, box, product)
     "bird": (7, (242, 505, 775, 1156), "14k-gold-art-deco-bird-greek-key-medallion"),
@@ -71,17 +93,27 @@ SOLO = {  # the separate pieces of a set photo, laid apart: (photo, box, product
 
 
 def links(n):
-    return [(TM() if h == "TM" else h, r) for h, r in L[n]]
+    out, autos = [], [i for i, (h, r) in enumerate(L[n]) if r == "auto"]
+    if autos:
+        boxes = BOXES.get(n) or sorted(P.components(n, min_frac=0.02), key=lambda b: (b[0] + b[2]) / 2)
+        if len(boxes) != len(autos):
+            raise ValueError(f"photo {n}: {len(boxes)} pieces found, {len(autos)} links")
+    for i, (h, r) in enumerate(L[n]):
+        h = TM() if h == "TM" else ("https://www.7thandhilljewelry.ca/collections/rings" if h == "RINGS" else h)
+        out.append((h, boxes[autos.index(i)] if r == "auto" else r))
+    return out
 
 
 # where each necklace's pendant (or, for a plain chain, the part worth showing) begins, in photo rows: the chain
-# above it is let go in a soft wave, keeping only the bail and a short run of chain
-FR = {4: 1100, 5: 1500, 9: 800, 13: 1000, 14: 1040, 15: 1250, 16: 1000, 17: 1100, 18: 1000, 19: 1340, 20: 800,
-      21: 780, 111: 850, 112: 950}
+# above it is let go in a soft wave, keeping the bail and a good run of chain. The necklaces shot whole (FULL) lie
+# whole, as photographed.
+FR = {4: 1100, 5: 1500, 9: 800, 13: 1000, 14: 1040, 15: 1250, 16: 1000, 18: 1000, 20: 800,
+      21: 780, 29: 950, 30: 730, 111: 850, 112: 950}
+FULL = {17, 19, 22}
 
 
 def fade(n):
-    return (FR[n] - 280, 180) if n in FR else None
+    return (FR[n] - 480, 220) if n in FR else None
 
 
 def reading_order(t):
@@ -103,7 +135,7 @@ def build(note):
         """Things after this lie no higher than a little into the band above: each band keeps its own place."""
         band[0] = bottom() - nest
 
-    def put(n, k, x, y, num=True, **kw):
+    def put(n, k, x, y=0, num=True, **kw):
         """Photo n at scale k, its left at x, dropped in as high as it fits below y (and the band's top)."""
         kw.setdefault("fade", fade(n))
         m = t.shape(n, k, rot=kw.get("rot", 0), fade=kw["fade"])
@@ -111,26 +143,11 @@ def build(note):
         t.piece(n, (x, yy), k, links(n), shop=shop, num=num, **kw)
         return t.last
 
-    def solo(name, k, x, y, num=True, rot=0):
+    def solo(name, k, x, y=0, num=True, rot=0):
         n, box, prod = SOLO[name]
         m = t.shape(n, k, box=box, solo=True, rot=rot)
         yy = t.drop(m, x, max(y, band[0]))
         t.piece(n, (x, yy), k, [(prod, None)], box=box, solo=True, rot=rot, name=name, shop=shop, num=num)
-        return t.last
-
-    def put_in(host, n, k, fx=.5, fy=.5, num=True, sol=None, **kw):
-        if sol:
-            n, box, prod = SOLO[sol]
-            m = t.shape(n, k, box=box, solo=True)
-            lk, kw = [(prod, None)], dict(kw, box=box, solo=True, name=sol)
-        else:
-            m = t.shape(n, k)
-            lk = links(n)
-        at = t.fit_inside(host, m, fx, fy)
-        if at is None:
-            t.problems.append(f"{sol or n} doesn't fit inside {t.names[host]}")
-            return None
-        t.piece(n, at, k, lk, shop=shop, num=num, **kw)
         return t.last
 
     def bottom():
@@ -138,57 +155,70 @@ def build(note):
 
     # 1. the library print (the first slide's photo), the hand-push talisman and the pink sapphire beside it
     card = print_card(PH / "bookbox-library.jpg", (1280, 956), 660, 3, border=16)
-    t.paste(card, (-40, 40), "the library print", sh=(10, 16, 16, 0.30))
-    put(21, .6, 715, 60)
-    put(16, .5, 545, 40)
-    # 2. the rings, a row of their own
+    t.paste(card, (-40, 40), "the library print", depth=1.6)
+    put(21, .6, 690, 60)
+    put(16, .5, 560, 40)
+    put(14, .46, 110, 40)
+    # 2. the art deco rings
     new_band(60)
-    put(1, .95, 85, 0)
-    # 3. the medallion on its carabiner, the compass and star, the dog tag
+    put(1, .95, 85)
+    # 3. the medallion on its carabiner, the compass and star
     new_band()
-    put(4, .52, 70, 0)
-    put(13, .5, 410, 0)
-    put(14, .46, 850, 0)
-    # 4. the two medallions; the Loved / Feral / Queen tags
+    put(4, .52, 110)
+    put(13, .5, 600)
+    # 4. two trios of rings
     new_band()
-    put(6, .33, 80, 0)
-    put(9, .46, 600, 0)
-    # 5. the tennis necklace; the handbag locket and key; the number lariat
+    put(23, .52, 60, depth=1.4)
+    put(25, .52, 600, depth=1.4)
+    # 5. the number lariat, whole, down the right; beside it the two medallions and the Loved / Feral / Queen
+    #    tags, then the tennis necklace and the handbag locket and key
     new_band()
-    put(15, .55, 60, 0)
-    put(3, .36, 640, 0)
-    put(17, .5, 960, 0)
-    # 6. the oval; the hearts; the fan pendant
+    put(17, .5, 880)
+    put(6, .33, 60)
+    put(9, .46, 470)
+    put(15, .55, 60)
+    put(3, .36, 600)
+    # 6. the tarot rings in a row
     new_band()
-    put(18, .55, 70, 0)
-    put(10, .36, 380, 0)
-    put(20, .45, 760, 0)
-    # 7. the bird, octagon and clover (one photo, one size, side by side); the Lovers
+    put(24, .64, 80, depth=1.4)
+    # 7. the Lovers, whole, down the right; the hearts and the fan pendant, then the bird, octagon and clover
     new_band()
-    solo("bird", .32, 70, 0)
-    solo("octagon", .32, 330, 0, num=False)
-    solo("clover", .32, 560, 0, num=False)
-    put(19, .62, 830, 0)
-    # 8. the diamond station chain; the compass and star of David necklaces
+    put(19, .5, 830)
+    solo("bird", .32, 70)
+    solo("octagon", .32, 330, num=False)
+    solo("clover", .32, 560, num=False)
+    put(10, .36, 70)
+    put(20, .45, 440)
+    # 8. the four rings; the oval; the knife and scissors; the diamond heart
     new_band()
-    put(5, .55, 60, 0)
-    put(111, .6, 520, 0)
-    put(112, .6, 820, 0)
-    # 9. the moon charms, the lockets, the compass pendants
+    put(26, .55, 60, depth=1.4)
+    put(18, .48, 800)
+    put(28, .45, 80)
+    put(30, .5, 420)
+    # 9. the diamond station chain; the compass and star of David necklaces
     new_band()
-    put(8, .36, 70, 0)
-    put(12, .4, 440, 0)
-    put(2, .36, 720, 0)
+    put(5, .55, 60)
+    put(111, .6, 520)
+    put(112, .6, 820)
+    # 10. the horse, whole, down the left; the mahjong tiles, the hands, the moon charms
+    new_band()
+    put(22, .5, 50)
+    put(27, .5, 560)
+    put(29, .5, 470)
+    put(8, .36, 600)
+    # 11. the lockets, the compass pendants
+    new_band()
+    put(12, .4, 80)
+    put(2, .36, 560)
 
-    # 10. the props at the foot: the note with its seal, the candles, the bag leaning in from the right edge
+    # 15. the props at the foot: the note with its seal, the candles, the bag leaning in from the right edge
     y = bottom() + 70
-    t.paste(note, (90, y), "the note", sh=(10, 16, 16, 0.34))
-    seal = rgba_cut("seal.png", 0.16, thr=0.1)
-    t.paste(seal, (90 + note.width - seal.width // 2, y + note.height - seal.height // 2 - 20), "wax seal", sh=(4, 8, 6, 0.3), check=False)
-    ca, cm = C.prop_cut("candles.png", 0.48, thr=0.12)
-    t.lay(ca, cm, (520, y + 130), "the candles", fade=30, shadow=0.12)
+    t.paste(note, (90, y), "the note", depth=1.6)
+    seal = rgba_cut("seal.png", 0.16)
+    t.paste(seal, (90 + note.width - seal[1].shape[1] // 2, y + note.height - seal[1].shape[0] // 2 - 20), "wax seal", depth=1.2, check=False)
+    t.paste(C.prop_cut("candles.png", 0.48), (520, y + 130), "the candles", depth=2.0)
     b = bag(520)
-    t.paste(b, (W - int(b.width * 0.55), y - 40), "the bag", sh=(14, 20, 18, 0.30))
+    t.paste(b, (W - int(b[1].shape[1] * 0.55), y - 40), "the bag", depth=3.0)
     return t
 
 
