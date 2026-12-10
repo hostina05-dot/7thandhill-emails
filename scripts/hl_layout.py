@@ -37,7 +37,8 @@ L = {   # photo no. -> its links [(product, region in photo px or None for the w
     2: [("the-eternal-celestial-timepiece-pendant", (661, 885, 1133, 1608)), ("14k-gold-diamond-oval-compass-pendant", (951, 385, 1386, 1074)),
         ("TM", (208, 493, 819, 1273))],
     3: [("14k-gold-diamond-heart-and-key-charm", (800, 620, 1212, 1391)), ("14k-gold-quilted-high-end-fashion-handbag-locket", (217, 620, 800, 1391))],
-    4: [("14k-gold-always-with-you-medallion", None)],
+    4: [("paperclip-chain", None), ("carabiner-lock-with-diamonds-and-hexagonal-clasp", (600, 1045, 885, 1340)),
+        ("14k-gold-always-with-you-medallion", (600, 1340, 1010, 1830))],
     5: [("14k-gold-diamonds-by-the-yard-station-necklace", None)],
     6: [("14k-gold-praying-hands-serenity-medallion", (812, 742, 1439, 1592)), ("14k-gold-la-vie-est-belle-medallion-charm", (164, 276, 812, 1160))],
     7: [("14k-gold-art-deco-bird-greek-key-medallion", (242, 505, 775, 1156)), ("the-radiant-clover-medallion-charm", (685, 937, 1186, 1574)),
@@ -48,19 +49,29 @@ L = {   # photo no. -> its links [(product, region in photo px or None for the w
         ("14k-gold-and-diamond-beaded-sun-halo-charm", (212, 621, 658, 1182))],
     9: [("loved-charm", (202, 767, 496, 1207)), ("queen-charm", (697, 835, 1139, 1056)), ("14k-solid-gold-feral-statement-pendant", None)],
     12: [("14k-solid-gold-scattered-diamond-locket", (735, 632, 1028, 1450)), ("14k-solid-gold-personalized-initial-locket-with-detailed-edging", (367, 632, 735, 1450))],
-    13: [("bowie-star-charm", (790, 800, 1225, 1395)), ("diamond-and-lapis-compass-charm", None)],
-    14: [("14k-gold-scattered-diamond-dog-tag", None)],
+    13: [("14k-gold-mini-rope-chain-copy", None), ("diamond-and-lapis-compass-charm", (395, 850, 755, 1305)),
+         ("bowie-star-charm", (745, 800, 1225, 1395))],
+    14: [("mini-flat-mariner-chain-copy", None), ("14k-gold-7h-signature-toggle-charm-connector", (470, 660, 1020, 1140)),
+         ("14k-gold-scattered-diamond-dog-tag", (590, 1140, 915, 1810))],
     15: [("14k-gold-and-lab-diamond-reimagined-double-strand-tennis-necklace", None)],
-    16: [("diamond-initial-talisman-charm", (486, 1240, 956, 1738)), ("14k-gold-and-diamond-hand-push-connector-amp-talisman", None)],
-    17: [("14k-gold-art-deco-personalized-number-tag", None)],
+    16: [("oval-multi-link-solid-chain", None), ("14k-gold-and-diamond-hand-push-connector-amp-talisman", (600, 1050, 805, 1350)),
+         ("diamond-initial-talisman-charm", (570, 1350, 900, 1720))],
+    17: [("14k-gold-push-gate-forzentina-lariat-chain", None), ("14k-gold-custom-gemstone-baguette-diamond-pendant", (625, 1165, 740, 1310)),
+         ("14k-gold-and-diamond-yin-yang-koi-fish-talisman", (625, 1540, 830, 1770))],
     18: [("the-14k-gold-scattered-diamond-oval-necklace", None)],
-    19: [("14k-gold-enamel-and-baguette-diamond-initial-pendant", (880, 1300, 979, 1460)), ("14k-gold-and-diamond-lovers-tarot-pendant", None)],
-    20: [("14k-gold-custom-enamel-and-diamond-celestial-evil-eye-pendant-copy", (400, 1050, 650, 1660)), ("14k-gold-diamond-art-deco-sunburst-fan-pendant", None)],
+    19: [("14k-yellow-gold-bar-link-pushlock-lariat", None), ("14k-gold-enamel-and-baguette-diamond-initial-pendant", (755, 1325, 870, 1445)),
+         ("14k-gold-and-diamond-hand-push-connector-amp-talisman", (675, 1360, 762, 1515)),
+         ("14k-gold-and-diamond-lovers-tarot-pendant", (665, 1515, 812, 1790))],
+    20: [("medium-paperclip-chain", None), ("the-14k-gold-gilded-legacy-carabiner", (500, 670, 835, 1100)),
+         ("14k-gold-custom-enamel-and-diamond-celestial-evil-eye-pendant-copy", (415, 1090, 640, 1430)),
+         ("14k-gold-diamond-art-deco-sunburst-fan-pendant", (520, 1105, 975, 1640))],
     21: [("14k-gold-art-deco-pink-sapphire-and-diamond-necklace", None)],
     111: [("the-celestial-compass-medallion-necklace", None)],
     112: [("the-radiant-star-of-david-necklace", None)],
     # the new photos (Dec 9): the separate pieces in each, left to right ("auto": found from the matte)
-    22: [("14k-gold-diamond-horse-pendant", None), ("the-fortune-horseshoe-medallion-charm", (660, 1690, 880, 1900))],
+    22: [("14k-yellow-gold-oval-rolo-pushlock-necklace", None), ("14k-gold-diamond-horse-pendant", (540, 1420, 700, 1605)),
+         ("14k-gold-diamond-push-gate-charm-connector-change-photo", (700, 1495, 775, 1695)),
+         ("the-fortune-horseshoe-medallion-charm", (650, 1695, 880, 1900))],
     23: [("scattered-diamond-clara-ring", "auto"), ("14k-gold-art-deco-baguette-panel-ring", "auto"),
          ("14k-gold-three-stone-bezel-ring-in-lab-diamond-or-white-topaz", "auto")],
     24: [("14k-gold-and-diamond-star-tarot-card-ring", "auto"), ("14k-gold-and-diamond-world-tarot-card-ring", "auto"),
@@ -216,48 +227,46 @@ def build(note):
     new_band()
     put(4, .416, 120)
     put(13, .5, 600)
-    # 4. a trio of rings, a little in from the edge; the two medallions
+    # 4. a trio of rings, a little in from the edge; the number lariat, large and whole, down the right from here
+    #    to the tarot rings, the knife and scissors in its loop; the two medallions under the rings
     new_band()
     put(23, .39, 140, depth=1.4)
-    put(6, .27, 700)
-    # 5. the number lariat, whole, down the right to the tarot rings; the Loved / Feral / Queen tags, the tennis
-    #    necklace with the handbag locket and key in its loop, the butterfly rings; the bag by the left edge and
-    #    the bird, octagon and clover between it and the lariat
-    new_band()
-    put(17, .9, 850)
+    lariat = put(17, 1.25, 730)
+    put_in(lariat, 28, .3, fy=.3)
+    put(6, .27, 300)
+    # 5. down the left of the lariat: the Loved / Feral / Queen tags, the tennis necklace with the handbag locket
+    #    and key in its loop, the butterfly rings; the bag by the left edge and the bird, octagon and clover by it
     put(9, .55, 60)
-    tennis = put(15, .55, 60, fade=(300, 220))
-    put_in(tennis, 3, .36, fy=.45)
+    tennis = put(15, .48, 60, fade=(300, 220))
+    put_in(tennis, 3, .33, fy=.45)
     put(25, .52, 120, depth=1.4, lower=30)
     bg_id = place(bag(340), "the bag", 60, 3.0)
     ys = np.nonzero((t.who == bg_id).any(1))[0]
     m7 = t.shape(7, .32)
-    put(7, .32, 500, (ys.min() + ys.max()) // 2 - m7.shape[0] // 2)
+    put(7, .32, 470, (ys.min() + ys.max()) // 2 - m7.shape[0] // 2)
     # 6. the tarot rings in a row
     new_band()
     put(24, .48, (W - 746) // 2, depth=1.4)
-    # 7. the Lovers, whole, down the right; the little hands; the hearts; the fan; the knife and scissors
+    # 7. the Lovers, long and whole, down the right, with the star of David, the compass and the oval lying in its
+    #    loop; down the left the little hands, the hearts, the fan and the four rings
     new_band()
-    put(19, .9, 730)
-    put(29, .23, 70)
-    put(10, .36, 450)
-    put(20, .45, 60, fade=(100, 160))
-    put(28, .45, 470)
-    # 8. the four rings; the oval
-    new_band()
-    put(26, .41, 60, depth=1.4)
-    put(18, .36, 640)
-    # 9. the diamond station chain with the diamond heart layered in its loop; the compass and star of David
-    new_band()
-    chain = put(5, .55, 60, fade=(700, 220))
-    put_in(chain, 30, .375, fy=.6)
-    put(111, .6, 560)
-    put(112, .6, 815)
+    lovers = put(19, 1.6, W - 50 - 744)
+    put_in(lovers, 112, .5, fy=.18)
+    put_in(lovers, 111, .48, fy=.5)
+    put_in(lovers, 18, .29, fy=.8)
+    put(29, .23, 60)
+    put(10, .33, 70)
+    put(20, .36, 55, fade=(100, 160))
+    put(26, .3, 50, depth=1.4)
+    # 8. the diamond station chain, smaller on a longer chain, with the diamond heart layered in its loop
+    new_band(900)
+    chain = put(5, .45, 60, fade=(380, 220))
+    put_in(chain, 30, .3, fy=.6, fade=(120, 220))
     # 10. the horse, whole, down the left edge to the end, the moon charms in its loop; the mahjong tiles, the
     #     compass pendants
-    new_band()
+    new_band(400)
     horse = put(22, 1.0, 50)
-    put_in(horse, 8, .36, fy=.55)
+    put_in(horse, 8, .36, fy=.4)
     put(27, .375, 600)
     put(2, .324, 640)
 
@@ -270,8 +279,6 @@ def build(note):
     big[nm.shape[0] - sh // 2 - 20:nm.shape[0] + sh // 2 - 20, nm.shape[1] - sw // 2:] = True
     x = W - C.MARGIN - big.shape[1]
     y = t.drop(big, x, band[0])
-    if y + big.shape[0] > bottom() + 40:
-        x, y = 90, bottom() + 70
     t.paste(note, (x, y), "the note", depth=1.6)
     t.paste(seal, (x + note.width - sw // 2, y + note.height - sh // 2 - 20), "wax seal", depth=1.2, check=False)
     return t

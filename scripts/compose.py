@@ -121,7 +121,7 @@ def topbar():
           <!-- ═══════════ BLOCK: TOP BAR ═══════════ -->
           <tr>
             <td bgcolor="{BAR}" align="center" style="padding:14px 24px; background-color:{BAR};">
-              <a class="sans" href="{SITE}" target="_blank" style="font-family:{WORDMARK}; font-size:11px; line-height:14px; font-weight:500; letter-spacing:5px; text-transform:uppercase; color:#FFFFFF; text-decoration:none;">7th &amp; Hill</a>
+              <a class="sans" href="{SITE}" target="_blank" style="font-family:{WORDMARK}; font-size:11px; line-height:14px; font-weight:500; letter-spacing:5px; text-transform:uppercase; color:#FFFFFF; text-decoration:none;">7th &amp; Hill Jewelry</a>
             </td>
           </tr>
 """
@@ -1357,15 +1357,15 @@ def flat_tree(n):
     """The flat-lay as nested tables of image slices, each slice linking to the piece on it
     (image maps don't work in Gmail; slices do, and scale together on a phone)."""
     if "src" in n:
-        return (f'<a href="{n["url"]}" target="_blank"><img src="{IMG}{n["src"]}" width="{n["w"]}" height="{n["h"]}" alt="" '
+        return (f'<a href="{n["url"]}"><img src="{IMG}{n["src"]}" width="{n["w"]}" height="{n["h"]}" alt="" '
                 f'style="display:block;width:100%;height:auto;border:0"></a>')
-    tbl = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;width:100%">'
-    td = 'style="padding:0;line-height:0;font-size:0;vertical-align:top;'
+    tbl = '<table width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;width:100%">'
+    td = 'style="padding:0;line-height:0;font-size:0;'
     if n["split"] == "v":
-        cells = "".join(f'<td width="{k["w"]}" {td}width:{100 * k["w"] / n["w"]:.2f}%">{flat_tree(k)}</td>' for k in n["kids"])
+        cells = "".join(f'<td width="{k["w"]}" {td}vertical-align:top;width:{100 * k["w"] / n["w"]:.1f}%">{flat_tree(k)}</td>' for k in n["kids"])
         return f"{tbl}<tr>{cells}</tr></table>"
-    rows = "".join(f'<tr><td {td}">{flat_tree(k)}</td></tr>' for k in n["kids"])
-    return f"{tbl}{rows}</table>"
+    # slices one above another need no table: block images (and tables) simply stack
+    return "".join(flat_tree(k) for k in n["kids"])
 
 
 def ribbon(text):
@@ -1400,7 +1400,7 @@ doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="
     + f"""
           <!-- ═══════════ BLOCK: THE FLAT-LAY · every piece with its number (key below) ═══════════ -->
           <tr>
-            <td bgcolor="{HL_CREAM}" style="padding:0; background-color:{HL_CREAM};">
+            <td bgcolor="{HL_CREAM}" style="padding:0; line-height:0; font-size:0; background-color:{HL_CREAM};">
               {flat_tree(HL_FLAT["tree"])}
             </td>
           </tr>

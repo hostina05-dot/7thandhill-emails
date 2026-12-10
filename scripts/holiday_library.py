@@ -61,7 +61,7 @@ NAMES = {
     1: ("Art Deco Enamel &amp; Onyx Rings", SHOP + "/collections/rings"),
     2: ("Compass Pendants &amp; Celestial Timepiece", "14k-gold-diamond-oval-compass-pendant"),
     3: ("Quilted Handbag Locket &amp; Heart and Key Charm", "14k-gold-quilted-high-end-fashion-handbag-locket"),
-    4: ("Always With You Medallion", "14k-gold-always-with-you-medallion"),
+    4: ("Together Forever Medallion &amp; Diamond Carabiner", "14k-gold-always-with-you-medallion"),
     5: ("Diamonds by the Yard Necklace", "14k-gold-diamonds-by-the-yard-station-necklace"),
     6: ("Life Is Beautiful &amp; Praying Hands Medallions", "14k-gold-la-vie-est-belle-medallion-charm"),
     7: ("Bird, Octagon &amp; Clover Medallions", "14k-gold-art-deco-bird-greek-key-medallion"),
@@ -71,13 +71,13 @@ NAMES = {
     11: ("Celestial Compass &amp; Star of David Necklaces", "the-celestial-compass-medallion-necklace"),
     12: ("Initial &amp; Scattered Diamond Lockets", "14k-solid-gold-personalized-initial-locket-with-detailed-edging"),
     13: ("Compass &amp; Offset Star Charms", "diamond-and-lapis-compass-charm"),
-    14: ("Scattered Diamond Dog Tag", "14k-gold-scattered-diamond-dog-tag"),
+    14: ("Scattered Diamond Dog Tag &amp; 7H Toggle", "14k-gold-scattered-diamond-dog-tag"),
     15: ("Double-Strand Tennis Necklace", "14k-gold-and-lab-diamond-reimagined-double-strand-tennis-necklace"),
     16: ("Hand Push Connector &amp; Sunburst Initial", "14k-gold-and-diamond-hand-push-connector-amp-talisman"),
-    17: ("Art Deco Number Tag Lariat", "14k-gold-art-deco-personalized-number-tag"),
+    17: ("Lariat with Onyx Number &amp; Koi Fish Talisman", "14k-gold-and-diamond-yin-yang-koi-fish-talisman"),
     18: ("Scattered Diamond Oval Necklace", "the-14k-gold-scattered-diamond-oval-necklace"),
     19: ("Lovers Tarot &amp; Enamel Initial", "14k-gold-and-diamond-lovers-tarot-pendant"),
-    20: ("Sunburst Fan &amp; Striped Initial", "14k-gold-diamond-art-deco-sunburst-fan-pendant"),
+    20: ("Sunburst Fan, Striped Initial &amp; Legacy Carabiner", "14k-gold-diamond-art-deco-sunburst-fan-pendant"),
     21: ("Art Deco Pink Sapphire Necklace", "14k-gold-art-deco-pink-sapphire-and-diamond-necklace"),
     22: ("Diamond Horse &amp; Fortune Horseshoe", "14k-gold-diamond-horse-pendant"),
     23: ("Pavé, Baguette Panel &amp; Three-Stone Rings", "scattered-diamond-clara-ring"),
@@ -108,20 +108,27 @@ def flatlay():
     return im, (G[:end // 20], urls), key
 
 
-def cut_grid(G, urls, default, cell=20, tol=0.1, small=80):
+def cut_grid(G, urls, default, cell=20, tol=0.1, small=80, cap=6):
     """Cut the flat-lay into nested columns and rows so each piece is its own link (image maps don't work in
     Gmail). G says which link each cell belongs to (Table.link_grid). Each cut is the straight line, across or
     down, that best keeps the links apart; a rectangle stops being cut once (all but a sliver of) its pieces
     share one link. Returns a tree: leaf {box, url} or {split: "v"|"h", box, kids} (box in canvas px)."""
+    TOTAL = np.bincount(G[G > 0].ravel(), minlength=len(urls) + 1)
+    CAP = cap   # and never more than this many cells of a long chain to a neighbour
+
     def node(y0, y1, x0, x1):
         sub = G[y0:y1, x0:x1]
         lab = sub[sub > 0]
         box = (x0 * cell, y0 * cell, x1 * cell, y1 * cell)
         if not lab.size:
-            return dict(box=box, url=default)
-        cnt = np.bincount(lab)
-        if lab.size - cnt.max() <= tol * lab.size or (y1 - y0) * (x1 - x0) <= small:   # one link (or too small to part)
-            return dict(box=box, url=urls[cnt.argmax() - 1])
+            return dict(box=box, url=None)   # bare paper: joins whichever neighbour it lies by
+        cnt = np.bincount(lab, minlength=len(urls) + 1)
+        top = cnt.argmax()
+        # one link here, unless another link would lose more than `tol` of its own whole area (and a couple of
+        # cells) to it: every piece keeps (nearly) all of itself clickable, however small it is
+        lose = [j for j in np.nonzero(cnt)[0] if j != top and cnt[j] > max(2, min(tol * TOTAL[j], CAP))]
+        if not lose or (y1 - y0) * (x1 - x0) <= small:
+            return dict(box=box, url=urls[top - 1])
         ids = np.unique(lab)
         oh = (sub[None] == ids[:, None, None])                 # one plane per link
         cands = []
@@ -151,8 +158,9 @@ def cut_grid(G, urls, default, cell=20, tol=0.1, small=80):
         for k in (tidy(k) for k in n["kids"]):
             kids += k["kids"] if k.get("split") == n["split"] else [k]
         out = []
-        for k in kids:   # neighbours with one link become one image
-            if out and "url" in k and "url" in out[-1] and k["url"] == out[-1]["url"]:
+        for k in kids:   # neighbours with one link become one image (bare paper goes with either)
+            if out and "url" in k and "url" in out[-1] and (k["url"] == out[-1]["url"] or k["url"] is None or out[-1]["url"] is None):
+                k = dict(k, url=k["url"] or out[-1]["url"])
                 a, b = out[-1]["box"], k["box"]
                 out[-1] = dict(box=(min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])), url=k["url"])
             else:
@@ -215,7 +223,7 @@ def sign():
     im = Image.new("RGB", (w, h), CREAM); d = ImageDraw.Draw(im)
     f = font("LaBelleAurore.ttf", 82)
     d.text((40, 20), "With love,", font=f, fill=(30, 26, 22))
-    d.text((170, 140), "Sally", font=f, fill=(30, 26, 22))
+    d.text((170, 112), "Sally", font=f, fill=(30, 26, 22))
     diff = ImageChops.difference(im, Image.new("RGB", im.size, CREAM)).convert("L").point(lambda v: 255 if v > 20 else 0)
     x0, y0, x1, y1 = diff.getbbox()
     im.crop((x0 - 12, y0 - 12, x1 + 12, y1 + 12)).save(OUT / "hl-sign.png", optimize=True)
@@ -227,7 +235,7 @@ if __name__ == "__main__":
     fl.save(PH / "hl-flatlay-full.jpg", quality=92, subsampling=0)        # the whole picture, for review
     for f in OUT.glob("hl-flatlay*"):
         f.unlink()
-    tree, k = save_tree(fl, cut_grid(G, urls, None, tol=0.12, small=100), SHOP + "/collections/all")
+    tree, k = save_tree(fl, cut_grid(G, urls, None, tol=0.1, small=4, cap=8), SHOP + "/collections/all")
     (ROOT / "scripts" / "hl_flatlay.json").write_text(json.dumps(dict(tree=tree, key=key), indent=1))
     print(k, "slices")
     if "--flat" not in sys.argv:
