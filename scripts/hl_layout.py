@@ -316,7 +316,7 @@ def build(note):
     put(29, .23, 60)
     put(10, .33, 70)
     put(20, .36, 55, fade=(100, 160), lower=40)
-    put(26, .54, 50, depth=1.4, lower=60)
+    put(26, .405, 50, depth=1.4, lower=60)
     put(18, .29, W - 50 - 300)
     # 8. the diamond station chain, smaller on a longer chain, with the diamond heart layered in its loop
     new_band(900)
@@ -356,6 +356,11 @@ def build(note):
     side = np.zeros(W, bool); side[max(0, pb[0] - 40):pb[0] - 10] = True; side[pb[2] + 10:pb[2] + 40] = True
     yb = np.nonzero(M[:, side].any(1))[0].max()
     t.whole = [(xs.min() - 4, ys.min() - 4, xs.max() + 5, yb + 10)]
+    # its number just outside the ring, at its top left
+    n_, bb, m_, at_, _ = t.nums[-1]
+    cx, cy, r = (xs.min() + xs.max()) / 2, (ys.min() + yb) / 2, (xs.max() - xs.min()) / 2
+    px, py = cx - (r + 42) * 0.72, cy - (r + 42) * 0.69
+    t.nums[-1] = (n_, bb, m_, at_, (int(px - 20 - bb[0]), int(py - 11 - bb[1])))
     at = t.fit_inside(ring, big, .5, .42)
     if at is None:
         t.problems.append("the note doesn't fit inside the collar")

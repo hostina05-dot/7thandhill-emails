@@ -246,6 +246,11 @@ if __name__ == "__main__":
     for f in OUT.glob("hl-flatlay*"):
         f.unlink()
     tree, k = save_tree(fl, cut_grid(G, urls, None, tol=0.1, small=4, cap=10, whole=WHOLE), SHOP + "/collections/all")
+    # the whole flat-lay, small and soft, under the slices: a hair of a gap between two slices (each scales on its
+    # own on a phone or a zoomed screen) shows the same picture instead of a pale line
+    from PIL import ImageFilter
+    fl.resize((300, round(fl.height * 300 / fl.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.6)).convert("RGB") \
+        .save(OUT / "hl-fl-bg.jpg", quality=55, optimize=True)
     (ROOT / "scripts" / "hl_flatlay.json").write_text(json.dumps(dict(tree=tree, key=key), indent=1))
     print(k, "slices")
     if "--flat" not in sys.argv:

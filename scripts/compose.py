@@ -1400,7 +1400,7 @@ doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="
     + f"""
           <!-- ═══════════ BLOCK: THE FLAT-LAY · every piece with its number (key below) ═══════════ -->
           <tr>
-            <td bgcolor="{HL_CREAM}" style="padding:0; line-height:0; font-size:0; background-color:{HL_CREAM};">
+            <td bgcolor="{HL_CREAM}" style="padding:0; line-height:0; font-size:0; background-color:{HL_CREAM}; background-image:url('{IMG}hl-fl-bg.jpg'); background-size:100% 100%; background-repeat:no-repeat;">
               {flat_tree(HL_FLAT["tree"])}
             </td>
           </tr>

@@ -257,6 +257,8 @@ class Table:
                     continue
                 if busy[cy - 4:cy + th + 4, cx - 4:cx + tw + 4].any():
                     continue
+                if isinstance(pref, tuple) and (cx, cy) == (x0 + pref[0], y0 + pref[1]):
+                    best = (cx, cy); break     # a place chosen by hand
                 R = 160
                 wy0, wx0 = max(0, cy - R), max(0, cx - R)
                 win = self.who[wy0:cy + th + R, wx0:cx + tw + R]
