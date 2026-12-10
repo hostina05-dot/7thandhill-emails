@@ -250,14 +250,14 @@ def build(note):
     # 7. the Lovers, long and whole, down the right, with the star of David, the compass and the oval lying in its
     #    loop; down the left the little hands, the hearts, the fan and the four rings
     new_band()
-    lovers = put(19, 1.6, W - 50 - 744)
-    put_in(lovers, 112, .5, fy=.18)
-    put_in(lovers, 111, .48, fy=.5)
-    put_in(lovers, 18, .29, fy=.8)
+    lovers = put(19, 1.07, W - 50 - int(744 * 1.07 / 1.6))
+    put_in(lovers, 112, .5, fy=.22)
+    put_in(lovers, 111, .48, fy=.6)
     put(29, .23, 60)
     put(10, .33, 70)
-    put(20, .36, 55, fade=(100, 160))
-    put(26, .3, 50, depth=1.4)
+    put(20, .36, 55, fade=(100, 160), lower=40)
+    put(26, .54, 50, depth=1.4, lower=60)
+    put(18, .29, W - 50 - 300)
     # 8. the diamond station chain, smaller on a longer chain, with the diamond heart layered in its loop
     new_band(900)
     chain = put(5, .45, 60, fade=(380, 220))
