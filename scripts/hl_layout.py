@@ -141,48 +141,53 @@ def reading_order(t):
 FLOWER_N, FLOWER_APART = 4, 1500
 
 
-def _flower(h, side, strength):
-    """The flower's tint (0..1 per channel to take off the linen), h px tall, its cut side at the page edge."""
+# the flower photo's two flowers: (crop box, the side the photo cuts it on, top ramp, bottom ramp (fractions of h))
+FLOWER_CROPS = {"A": ((0, 0, 675, 783), "R", 0.12, 0.04), "B": ((0, 783, 675, 1200), "L", 0.03, 0.3)}
+
+
+def _flower(v, h, side, strength):
+    """Flower v's tint (0..1 per channel to take off the linen), h px tall, its cut side at the page's `side`."""
     from holiday_library import PH
-    a = np.asarray(Image.open(PH / "hl-props" / "petals.jpg").convert("RGB")).astype(np.float32) / 255
-    paper = np.median(a[:, -40:].reshape(-1, 3), 0)
-    f = Image.fromarray((np.clip(a / paper, 0, 1) * 255).astype(np.uint8))
+    box, cut, top, bot = FLOWER_CROPS[v]
+    a = np.asarray(Image.open(PH / "hl-props" / "flowers.jpg").convert("RGB").crop(box)).astype(np.float32) / 255
+    f = Image.fromarray((np.clip(a / 0.985, 0, 1) * 255).astype(np.uint8))
     w = int(f.width * h / f.height)
     g = np.asarray(f.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
-    if side == "R":
+    if side != cut:
         g = g[:, ::-1]
-    ramp = np.clip(np.minimum(np.arange(h), h - 1 - np.arange(h)) / (0.22 * h), 0, 1)
+    r = np.arange(h)
+    ramp = np.minimum(np.clip(r / max(1, top * h), 0, 1), np.clip((h - 1 - r) / max(1, bot * h), 0, 1))
     ramp = (ramp * ramp * (3 - 2 * ramp))[:, None, None]
     return (1 - g) * strength * ramp
 
 
-def flowers(t, strength=0.55):
+def flowers(t, strength=0.6):
     """Lay the flower into the bare paper at the edges, under vellum: multiplied into the linen, never touching
     a piece (nor, later, a number)."""
     from scipy import ndimage
     end = int(np.nonzero(t.who.any(1))[0].max())
     busy = ndimage.binary_dilation(t.who[:end + 1] > 0, iterations=C.GAP * 2)
-    tints = {(h, side): _flower(h, side, strength) for h in (1150, 950, 800) for side in "LR"}
+    tints = {(v, h, side): _flower(v, h, side, strength) for v in FLOWER_CROPS for h in (700, 560, 440) for side in "LR"}
     cands = []
-    for (h, side), tint in tints.items():
+    for (v, h, side), tint in tints.items():
         w = tint.shape[1]
-        for vis in (360, 300, 250, 200):
+        for vis in (int(w * .8), int(w * .65), int(w * .5)):
             part = tint[:, w - vis:] if side == "L" else tint[:, :vis]
             m = part.max(2) > 0.03
             x0 = 0 if side == "L" else W - vis
             S = busy[:, x0:x0 + vis]
             for y in range(300, end - h, 25):
                 if not (S[y:y + h] & m).any():
-                    cands.append((vis * h, y, side, h, vis))
+                    cands.append((vis * h, y, side, h, vis, v))
     cands.sort(reverse=True)
     t.flower = np.zeros(t.who.shape, bool)
     laid = []
-    for score, y, side, h, vis in cands:
+    for score, y, side, h, vis, v in cands:
         if len(laid) == FLOWER_N:
             break
         if any(abs((y + h / 2) - (yy + hh / 2)) < FLOWER_APART for yy, hh in laid):
             continue
-        tint = tints[(h, side)]
+        tint = tints[(v, h, side)]
         w = tint.shape[1]
         part, x0 = (tint[:, w - vis:], 0) if side == "L" else (tint[:, :vis], W - vis)
         t.a[y:y + h, x0:x0 + vis] *= 1 - part
