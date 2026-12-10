@@ -153,72 +153,111 @@ def build(note):
     def bottom():
         return int(np.nonzero(t.who.any(1))[0].max())
 
-    # 1. the library print (the first slide's photo), the hand-push talisman and the pink sapphire beside it
+    def room(m, target, step=10):
+        """Top-left for mask m where it keeps 2 GAP clear of everything and the edge, nearest `target`."""
+        from scipy import ndimage
+        g = C.GAP * 2
+        busy = ndimage.binary_dilation(t.who[:bottom() + 1] > 0, iterations=g)
+        h, w = m.shape
+        Hh = busy.shape[0]
+        # an integral image of busy: a window is free if its sum is 0 (the box test first, then the true shape)
+        S = np.pad(busy.astype(np.int32).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+        best = []
+        for y in range(C.MARGIN, Hh - h - C.MARGIN, step):
+            for x in range(C.MARGIN, W - w - C.MARGIN, step):
+                if S[y + h, x + w] - S[y, x + w] - S[y + h, x] + S[y, x] == 0:
+                    best.append(((x + w / 2 - target[0]) ** 2 + ((y + h / 2 - target[1]) * 0.5) ** 2, x, y))
+        if not best:
+            ys, xs = np.nonzero(m)
+            for y in range(C.MARGIN, Hh - h - C.MARGIN, step):
+                for x in range(C.MARGIN, W - w - C.MARGIN, step):
+                    if not (busy[y:y + h, x:x + w] & m).any():
+                        best.append(((x + w / 2 - target[0]) ** 2 + ((y + h / 2 - target[1]) * 0.5) ** 2, x, y))
+        if not best:
+            return None
+        _, x, y = min(best)
+        return (x, y)
+
+    def put_in(host, n, k, fx=.5, fy=.5, num=True, **kw):
+        """Photo n laid inside the loop of the laid thing `host` (a necklace), nearest the point (fx, fy) of it."""
+        kw.setdefault("fade", fade(n))
+        m = t.shape(n, k, fade=kw["fade"])
+        at = t.fit_inside(host, m, fx, fy)
+        if at is None:
+            t.problems.append(f"{n} doesn't fit inside {t.names[host]}")
+            return None
+        t.piece(n, at, k, links(n), shop=shop, num=num, **kw)
+        return t.last
+
+    # 1. the library print; beside it the pink sapphire, the dog tag, the hand-push talisman and the lockets
     card = print_card(PH / "bookbox-library.jpg", (1280, 956), 660, 3, border=16)
     t.paste(card, (-40, 40), "the library print", depth=1.6)
-    put(21, .6, 690, 60)
+    put(21, .48, 700, 60)
     put(16, .5, 560, 40)
     put(14, .46, 110, 40)
-    # 2. the art deco rings
+    put(12, .36, 860)
+    # 2. the art deco rings, in the middle
     new_band(60)
-    put(1, .95, 85)
+    put(1, .665, (W - 729) // 2)
     # 3. the medallion on its carabiner, the compass and star
     new_band()
     put(4, .52, 110)
     put(13, .5, 600)
-    # 4. two trios of rings
+    # 4. a trio of rings, a little in from the edge; the two medallions
     new_band()
-    put(23, .52, 60, depth=1.4)
-    put(25, .52, 600, depth=1.4)
-    # 5. the number lariat, whole, down the right; beside it the two medallions and the Loved / Feral / Queen
-    #    tags, then the tennis necklace and the handbag locket and key
+    put(23, .52, 140, depth=1.4)
+    put(6, .33, 700)
+    # 5. the number lariat, whole, down the right to the tarot rings; the Loved / Feral / Queen tags, the tennis
+    #    necklace with the handbag locket and key in its loop, the butterfly rings
     new_band()
-    put(17, .5, 880)
-    put(6, .33, 60)
-    put(9, .46, 470)
-    put(15, .55, 60)
-    put(3, .36, 600)
+    put(17, .9, 850)
+    put(9, .55, 60)
+    tennis = put(15, .55, 60, fade=(300, 220))
+    put_in(tennis, 3, .36, fy=.45)
+    put(25, .52, 120, depth=1.4)
     # 6. the tarot rings in a row
     new_band()
-    put(24, .64, 80, depth=1.4)
-    # 7. the Lovers, whole, down the right; the hearts and the fan pendant, then the bird, octagon and clover
+    put(24, .48, (W - 746) // 2, depth=1.4)
+    # 7. the Lovers, whole, down the right; the bird, octagon and clover as they were shot; the hearts; the fan
     new_band()
-    put(19, .5, 830)
-    solo("bird", .32, 70)
-    solo("octagon", .32, 330, num=False)
-    solo("clover", .32, 560, num=False)
-    put(10, .36, 70)
-    put(20, .45, 440)
-    # 8. the four rings; the oval; the knife and scissors; the diamond heart
+    put(19, .9, 730)
+    put(7, .4, 60)
+    put(10, .36, 500)
+    put(20, .45, 60, fade=(100, 160))
+    put(28, .45, 470)
+    # 8. the four rings; the oval
     new_band()
-    put(26, .55, 60, depth=1.4)
-    put(18, .48, 800)
-    put(28, .45, 80)
-    put(30, .5, 420)
-    # 9. the diamond station chain; the compass and star of David necklaces
+    put(26, .41, 60, depth=1.4)
+    put(18, .36, 640)
+    # 9. the diamond station chain with the diamond heart layered in its loop; the compass and star of David
     new_band()
-    put(5, .55, 60)
-    put(111, .6, 520)
-    put(112, .6, 820)
-    # 10. the horse, whole, down the left; the mahjong tiles, the hands, the moon charms
+    chain = put(5, .55, 60, fade=(700, 220))
+    put_in(chain, 30, .375, fy=.6)
+    put(111, .6, 560)
+    put(112, .6, 815)
+    # 10. the horse, whole, down the left edge to the end; the mahjong tiles, the hands, the moon charms, the
+    #     compass pendants
     new_band()
-    put(22, .5, 50)
-    put(27, .5, 560)
-    put(29, .5, 470)
-    put(8, .36, 600)
-    # 11. the lockets, the compass pendants
-    new_band()
-    put(12, .4, 80)
-    put(2, .36, 560)
+    put(22, 1.0, 50)
+    put(27, .375, 600)
+    put(29, .5, 520)
+    put(8, .36, 560)
+    put(2, .324, 640)
 
-    # 15. the props at the foot: the note with its seal, the candles, the bag leaning in from the right edge
+    # the bag and the candles stand in the bare paper among the jewellery, as near the middle as there is room
+    bot = bottom()
+    for thing, name, depth in ((bag(340), "the bag", 3.0), (C.prop_cut("candles.png", 0.32), "the candles", 2.0)):
+        at = room(thing[1] > 0.4, (W / 2, bot * 0.5))
+        if at is None:
+            t.problems.append(f"no room for {name}")
+        else:
+            t.paste(thing, at, name, depth=depth)
+
+    # the note with its seal at the foot
     y = bottom() + 70
     t.paste(note, (90, y), "the note", depth=1.6)
     seal = rgba_cut("seal.png", 0.16)
     t.paste(seal, (90 + note.width - seal[1].shape[1] // 2, y + note.height - seal[1].shape[0] // 2 - 20), "wax seal", depth=1.2, check=False)
-    t.paste(C.prop_cut("candles.png", 0.48), (520, y + 130), "the candles", depth=2.0)
-    b = bag(520)
-    t.paste(b, (W - int(b[1].shape[1] * 0.55), y - 40), "the bag", depth=3.0)
     return t
 
 

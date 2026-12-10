@@ -202,6 +202,14 @@ class Table:
         if top.size:
             o[0:3, top.min():top.max() + 1] = True
         inner = ndimage.binary_fill_holes(o) & ~o & (self.who[y0:y1, x0:x1] == 0)
+        if not inner.any():
+            # a chain of stones with gaps between them: the loop is the paper between its two sides, row by row
+            span = np.zeros_like(o)
+            for r in range(o.shape[0]):
+                xs = np.nonzero(o[r])[0]
+                if xs.size >= 2:
+                    span[r, xs.min():xs.max() + 1] = True
+            inner = span & ~ndimage.binary_dilation(o, iterations=4) & (self.who[y0:y1, x0:x1] == 0)
         inner = ndimage.binary_erosion(inner, iterations=GAP + 2)
         return inner, (x0, y0)
 
