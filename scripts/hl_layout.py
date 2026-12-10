@@ -299,6 +299,15 @@ def build(note):
     put(9, .55, 60)
     tennis = put(15, .48, 60, fade=(300, 220))
     put_in(tennis, 3, .33, fy=.45)
+    # the tennis necklace's number by the top of its right strand, outside the loop (inside, by the bag, it
+    # read as the bag's)
+    n_, bb, m_, at_, _ = t.nums[[x[0] for x in t.nums].index(15)]
+    own = t.who == tennis
+    half = own[:, (bb[0] + bb[2]) // 2:]
+    ys = np.nonzero(half.any(1))[0]
+    rx = (bb[0] + bb[2]) // 2 + int(np.nonzero(half[ys.min() + 15])[0].max())
+    j = [x[0] for x in t.nums].index(15)
+    t.nums[j] = (n_, bb, m_, at_, (int(rx + 26 - bb[0]), int(ys.min() + 10 - bb[1])))
     put(25, .52, 120, depth=1.4, lower=30)
     bg_id = place(bag(340), "the bag", 60, 3.0)
     ys = np.nonzero((t.who == bg_id).any(1))[0]
@@ -316,9 +325,9 @@ def build(note):
     # down the left in a gentle stair (as Iryna laid it out): the hands, the hearts a step in, the fan a step
     # further by the Lovers, the four rings back at the edge
     top = int(np.nonzero((t.who == lovers).any(1))[0].min())
-    put(29, .196, 60, top)
-    put(10, .28, 180, top + 280)
-    put(20, .306, 330, top + 560, fade=(100, 160))
+    put(29, .235, 60, top)
+    put(10, .336, 180, top + 300)
+    put(20, .367, 330, top + 620, fade=(100, 160))
     put(26, .344, 55, top + 1200, depth=1.4)
     put(18, .29, W - 50 - 300)
     # 8. the diamond station chain, smaller on a longer chain, with the diamond heart layered in its loop

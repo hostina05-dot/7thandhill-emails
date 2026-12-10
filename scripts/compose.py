@@ -1357,8 +1357,9 @@ def flat_tree(n):
     """The flat-lay as nested tables of image slices, each slice linking to the piece on it
     (image maps don't work in Gmail; slices do, and scale together on a phone)."""
     if "src" in n:
-        return (f'<a href="{n["url"]}"><img src="{IMG}{n["src"]}" width="{n["w"]}" height="{n["h"]}" alt="" '
-                f'style="display:block;width:100%;height:auto;border:0"></a>')
+        # no height: each slice keeps its own proportion as it scales (and the letter stays light for Gmail)
+        return (f'<a href="{n["url"]}"><img src="{IMG}{n["src"]}" width="{n["w"]}" alt="" '
+                f'style="display:block;width:100%;border:0"></a>')
     tbl = '<table width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;width:100%">'
     td = 'style="line-height:0;font-size:0;'
     if n["split"] == "v":
