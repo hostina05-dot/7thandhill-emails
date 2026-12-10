@@ -86,6 +86,7 @@ L = {   # photo no. -> its links [(product, region in photo px or None for the w
     28: [("pocket-knife", "auto"), ("the-14k-gold-working-scissors-charm", "auto")],
     29: [("14k-gold-holding-hands-necklace", "auto"), ("14k-gold-pinky-promise-necklace", "auto")],
     30: [("large-diamond-heart-necklace", None)],
+    31: [("14k-two-tone-reversible-italian-omega-necklace-2mm", None), ("lab-diamond-oval-shaped-pendant", (665, 1588, 780, 1765))],
 }
 BOXES = {   # photo no. -> its pieces' boxes in photo px, left to right, where the matte alone can't part them
     23: [(290, 781, 680, 1080), (470, 950, 860, 1212), (880, 847, 1309, 1193)],
@@ -136,9 +137,37 @@ def reading_order(t):
     return sorted(first, key=first.get)
 
 
+# the sheer pink flower peeking in at the page's edges, under everything: (side, top y, height px, visible px)
+FLOWERS = [("L", 1500, 1150, 330), ("R", 4250, 1000, 300), ("L", 6450, 1050, 300)]
+
+
+def flowers(t, spots, strength=0.55):
+    """The flower photo laid like a print under sheer vellum: multiplied into the linen, its paper (a flat grey)
+    divided out so only the petals tint the table, its cut top and bottom let go softly."""
+    from holiday_library import PH
+    a = np.asarray(Image.open(PH / "hl-props" / "petals.jpg").convert("RGB")).astype(np.float32) / 255
+    paper = np.median(a[:, -40:].reshape(-1, 3), 0)
+    f = np.clip(a / paper, 0, 1)
+    for side, y0, h, vis in spots:
+        w = int(f.shape[1] * h / f.shape[0])
+        g = np.asarray(Image.fromarray((f * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
+        if side == "R":
+            g = g[:, ::-1]
+        ramp = np.clip(np.minimum(np.arange(h), h - 1 - np.arange(h)) / (0.22 * h), 0, 1)
+        ramp = (ramp * ramp * (3 - 2 * ramp))[:, None, None]
+        tint = (1 - g) * strength * ramp
+        if side == "L":
+            tint, x0 = tint[:, w - vis:], 0
+        else:
+            tint, x0 = tint[:, :vis], W - vis
+        ya, yb = max(0, y0), min(t.a.shape[0], y0 + h)
+        t.a[ya:yb, x0:x0 + vis] *= 1 - tint[ya - y0:yb - y0]
+
+
 def build(note):
     from holiday_library import PH, BG
     t = Table(W, H, BG)
+    flowers(t, FLOWERS)
 
     band = [0]
 
@@ -277,8 +306,22 @@ def build(note):
     big = np.zeros((nm.shape[0] + sh // 2, nm.shape[1] + sw // 2), bool)
     big[:nm.shape[0], :nm.shape[1]] = nm
     big[nm.shape[0] - sh // 2 - 20:nm.shape[0] + sh // 2 - 20, nm.shape[1] - sw // 2:] = True
-    x = W - C.MARGIN - big.shape[1]
-    y = t.drop(big, x, band[0])
+    # the round wire collar, by the foot of the horse, with the note and its seal lying inside it
+    from scipy import ndimage
+    from scipy.signal import fftconvolve
+    for k in np.arange(.40, .8, .02):   # the smallest collar the note fits inside
+        cm = t.shape(31, k)
+        o = ndimage.binary_closing(np.pad(cm, 12), iterations=7)[12:-12, 12:-12]
+        inner = ndimage.binary_erosion(ndimage.binary_fill_holes(o) & ~o, iterations=C.GAP + 4)
+        if inner.shape[0] > big.shape[0] and inner.shape[1] > big.shape[1] and \
+                (fftconvolve((~inner).astype(np.float32), big[::-1, ::-1].astype(np.float32), "valid") < 0.5).any():
+            break
+    ring = put(31, k, W - C.MARGIN - cm.shape[1])
+    at = t.fit_inside(ring, big, .5, .42)
+    if at is None:
+        t.problems.append("the note doesn't fit inside the collar")
+        at = (W - C.MARGIN - big.shape[1], bottom() + 40)
+    x, y = at
     t.paste(note, (x, y), "the note", depth=1.6)
     t.paste(seal, (x + note.width - sw // 2, y + note.height - sh // 2 - 20), "wax seal", depth=1.2, check=False)
     return t

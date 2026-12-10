@@ -88,6 +88,7 @@ NAMES = {
     28: ("Pocket Knife &amp; Working Scissors Charms", "pocket-knife"),
     29: ("Holding Hands &amp; Pinky Promise Necklaces", "14k-gold-holding-hands-necklace"),
     30: ("Large Diamond Heart Necklace", "large-diamond-heart-necklace"),
+    31: ("Italian Omega Collar &amp; Oval Lab Diamond Pendant", "14k-two-tone-reversible-italian-omega-necklace-2mm"),
     111: ("Celestial Compass Necklace", "the-celestial-compass-medallion-necklace"),
     112: ("Star of David Necklace", "the-radiant-star-of-david-necklace"),
 }
