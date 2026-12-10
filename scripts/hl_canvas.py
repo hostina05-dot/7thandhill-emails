@@ -238,7 +238,7 @@ class Table:
         and never near the edge."""
         img = Image.fromarray(np.clip(self.a * 255 + 0.5, 0, 255).astype(np.uint8))
         d = ImageDraw.Draw(img)
-        busy = ndimage.binary_dilation(self.occ, iterations=12)
+        busy = ndimage.binary_dilation(self.occ | getattr(self, "flower", False), iterations=12)
         E = 56
         for n, bb, m, at, pref in self.nums:
             t = f"{order.index(n) + 1}."

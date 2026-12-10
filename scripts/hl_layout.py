@@ -137,37 +137,63 @@ def reading_order(t):
     return sorted(first, key=first.get)
 
 
-# the sheer pink flower peeking in at the page's edges, under everything: (side, top y, height px, visible px)
-FLOWERS = [("L", 1500, 1150, 330), ("R", 4250, 1000, 300), ("L", 6450, 1050, 300)]
+# the sheer pink flower, peeking in at the page's edges only where the table is bare
+FLOWER_N, FLOWER_APART = 4, 1500
 
 
-def flowers(t, spots, strength=0.55):
-    """The flower photo laid like a print under sheer vellum: multiplied into the linen, its paper (a flat grey)
-    divided out so only the petals tint the table, its cut top and bottom let go softly."""
+def _flower(h, side, strength):
+    """The flower's tint (0..1 per channel to take off the linen), h px tall, its cut side at the page edge."""
     from holiday_library import PH
     a = np.asarray(Image.open(PH / "hl-props" / "petals.jpg").convert("RGB")).astype(np.float32) / 255
     paper = np.median(a[:, -40:].reshape(-1, 3), 0)
-    f = np.clip(a / paper, 0, 1)
-    for side, y0, h, vis in spots:
-        w = int(f.shape[1] * h / f.shape[0])
-        g = np.asarray(Image.fromarray((f * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
-        if side == "R":
-            g = g[:, ::-1]
-        ramp = np.clip(np.minimum(np.arange(h), h - 1 - np.arange(h)) / (0.22 * h), 0, 1)
-        ramp = (ramp * ramp * (3 - 2 * ramp))[:, None, None]
-        tint = (1 - g) * strength * ramp
-        if side == "L":
-            tint, x0 = tint[:, w - vis:], 0
-        else:
-            tint, x0 = tint[:, :vis], W - vis
-        ya, yb = max(0, y0), min(t.a.shape[0], y0 + h)
-        t.a[ya:yb, x0:x0 + vis] *= 1 - tint[ya - y0:yb - y0]
+    f = Image.fromarray((np.clip(a / paper, 0, 1) * 255).astype(np.uint8))
+    w = int(f.width * h / f.height)
+    g = np.asarray(f.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
+    if side == "R":
+        g = g[:, ::-1]
+    ramp = np.clip(np.minimum(np.arange(h), h - 1 - np.arange(h)) / (0.22 * h), 0, 1)
+    ramp = (ramp * ramp * (3 - 2 * ramp))[:, None, None]
+    return (1 - g) * strength * ramp
+
+
+def flowers(t, strength=0.55):
+    """Lay the flower into the bare paper at the edges, under vellum: multiplied into the linen, never touching
+    a piece (nor, later, a number)."""
+    from scipy import ndimage
+    end = int(np.nonzero(t.who.any(1))[0].max())
+    busy = ndimage.binary_dilation(t.who[:end + 1] > 0, iterations=C.GAP * 2)
+    tints = {(h, side): _flower(h, side, strength) for h in (1150, 950, 800) for side in "LR"}
+    cands = []
+    for (h, side), tint in tints.items():
+        w = tint.shape[1]
+        for vis in (360, 300, 250, 200):
+            part = tint[:, w - vis:] if side == "L" else tint[:, :vis]
+            m = part.max(2) > 0.03
+            x0 = 0 if side == "L" else W - vis
+            S = busy[:, x0:x0 + vis]
+            for y in range(300, end - h, 25):
+                if not (S[y:y + h] & m).any():
+                    cands.append((vis * h, y, side, h, vis))
+    cands.sort(reverse=True)
+    t.flower = np.zeros(t.who.shape, bool)
+    laid = []
+    for score, y, side, h, vis in cands:
+        if len(laid) == FLOWER_N:
+            break
+        if any(abs((y + h / 2) - (yy + hh / 2)) < FLOWER_APART for yy, hh in laid):
+            continue
+        tint = tints[(h, side)]
+        w = tint.shape[1]
+        part, x0 = (tint[:, w - vis:], 0) if side == "L" else (tint[:, :vis], W - vis)
+        t.a[y:y + h, x0:x0 + vis] *= 1 - part
+        t.flower[y:y + h, x0:x0 + vis] |= part.max(2) > 0.03
+        laid.append((y, h))
+    return laid
 
 
 def build(note):
     from holiday_library import PH, BG
     t = Table(W, H, BG)
-    flowers(t, FLOWERS)
 
     band = [0]
 
@@ -324,6 +350,7 @@ def build(note):
     x, y = at
     t.paste(note, (x, y), "the note", depth=1.6)
     t.paste(seal, (x + note.width - sw // 2, y + note.height - sh // 2 - 20), "wax seal", depth=1.2, check=False)
+    flowers(t)
     return t
 
 
