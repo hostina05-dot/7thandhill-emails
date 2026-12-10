@@ -135,13 +135,20 @@ def build(note):
         """Things after this lie no higher than a little into the band above: each band keeps its own place."""
         band[0] = bottom() - nest
 
-    def put(n, k, x, y=0, num=True, **kw):
-        """Photo n at scale k, its left at x, dropped in as high as it fits below y (and the band's top)."""
+    def put(n, k, x, y=0, num=True, lower=0, **kw):
+        """Photo n at scale k, its left at x, dropped in as high as it fits below y (and the band's top), then
+        `lower` px further down."""
         kw.setdefault("fade", fade(n))
         m = t.shape(n, k, rot=kw.get("rot", 0), fade=kw["fade"])
-        yy = t.drop(m, x, max(y, band[0]))
+        yy = t.drop(m, x, max(y, band[0])) + lower
         t.piece(n, (x, yy), k, links(n), shop=shop, num=num, **kw)
         return t.last
+
+    def place(thing, name, x, depth, y=0):
+        """A prop dropped in like a piece, its left at x (it may run off the page there)."""
+        m = thing[1] > 0.4
+        yy = t.drop(m, x, max(y, band[0]))
+        return t.paste(thing, (x, yy), name, depth=depth)
 
     def solo(name, k, x, y=0, num=True, rot=0):
         n, box, prod = SOLO[name]
@@ -193,39 +200,47 @@ def build(note):
     card = print_card(PH / "bookbox-library.jpg", (1280, 956), 660, 3, border=16)
     t.paste(card, (-40, 40), "the library print", depth=1.6)
     put(21, .24, 750, 60, fade=(60, 160))
-    a = put(16, .5, 560, 40)
-    b = put(14, .46, 110, 40)
+    a = put(16, .45, 570, 40)
+    b = put(14, .414, 120, 40)
     # the lockets level with the middle of the dog tag and the hand-push talisman
     ys = np.nonzero(np.isin(t.who, [a, b]).any(1))[0]
     lock = t.shape(12, .36, fade=fade(12))
     put(12, .36, 860, (ys.min() + ys.max()) // 2 - lock.shape[0] // 2)
-    # 2. the art deco rings, in the middle
-    new_band(60)
+    # 2. the art deco rings, in the middle, with a little more paper above them; the candles at their side,
+    #    running off the page
+    new_band(-10)
     put(1, .665, (W - 729) // 2)
+    candles = C.prop_cut("candles.png", 0.52)
+    place(candles, "the candles", W - int(candles[1].shape[1] * 0.6), 2.0, y=band[0])
     # 3. the medallion on its carabiner, the compass and star
     new_band()
-    put(4, .52, 110)
+    put(4, .416, 120)
     put(13, .5, 600)
     # 4. a trio of rings, a little in from the edge; the two medallions
     new_band()
-    put(23, .52, 140, depth=1.4)
-    put(6, .33, 700)
+    put(23, .39, 140, depth=1.4)
+    put(6, .27, 700)
     # 5. the number lariat, whole, down the right to the tarot rings; the Loved / Feral / Queen tags, the tennis
-    #    necklace with the handbag locket and key in its loop, the butterfly rings
+    #    necklace with the handbag locket and key in its loop, the butterfly rings; the bag by the left edge and
+    #    the bird, octagon and clover between it and the lariat
     new_band()
     put(17, .9, 850)
     put(9, .55, 60)
     tennis = put(15, .55, 60, fade=(300, 220))
     put_in(tennis, 3, .36, fy=.45)
-    put(25, .52, 120, depth=1.4)
+    put(25, .52, 120, depth=1.4, lower=30)
+    bg_id = place(bag(340), "the bag", 60, 3.0)
+    ys = np.nonzero((t.who == bg_id).any(1))[0]
+    m7 = t.shape(7, .32)
+    put(7, .32, 500, (ys.min() + ys.max()) // 2 - m7.shape[0] // 2)
     # 6. the tarot rings in a row
     new_band()
     put(24, .48, (W - 746) // 2, depth=1.4)
-    # 7. the Lovers, whole, down the right; the bird, octagon and clover as they were shot; the hearts; the fan
+    # 7. the Lovers, whole, down the right; the little hands; the hearts; the fan; the knife and scissors
     new_band()
     put(19, .9, 730)
-    put(7, .4, 60)
-    put(10, .36, 500)
+    put(29, .23, 70)
+    put(10, .36, 450)
     put(20, .45, 60, fade=(100, 160))
     put(28, .45, 470)
     # 8. the four rings; the oval
@@ -238,29 +253,27 @@ def build(note):
     put_in(chain, 30, .375, fy=.6)
     put(111, .6, 560)
     put(112, .6, 815)
-    # 10. the horse, whole, down the left edge to the end; the mahjong tiles, the hands, the moon charms, the
+    # 10. the horse, whole, down the left edge to the end, the moon charms in its loop; the mahjong tiles, the
     #     compass pendants
     new_band()
-    put(22, 1.0, 50)
+    horse = put(22, 1.0, 50)
+    put_in(horse, 8, .36, fy=.55)
     put(27, .375, 600)
-    put(29, .5, 520)
-    put(8, .36, 560)
     put(2, .324, 640)
 
-    # the bag and the candles stand in the bare paper among the jewellery, as near the middle as there is room
-    bot = bottom()
-    for thing, name, depth in ((bag(340), "the bag", 3.0), (C.prop_cut("candles.png", 0.32), "the candles", 2.0)):
-        at = room(thing[1] > 0.4, (W / 2, bot * 0.5))
-        if at is None:
-            t.problems.append(f"no room for {name}")
-        else:
-            t.paste(thing, at, name, depth=depth)
-
-    # the note with its seal at the foot
-    y = bottom() + 70
-    t.paste(note, (90, y), "the note", depth=1.6)
+    # the note with its seal, beside the foot of the horse if there is room, else under everything
     seal = rgba_cut("seal.png", 0.16)
-    t.paste(seal, (90 + note.width - seal[1].shape[1] // 2, y + note.height - seal[1].shape[0] // 2 - 20), "wax seal", depth=1.2, check=False)
+    nm = np.asarray(note.convert("RGBA"))[..., 3] > 100
+    sh, sw = seal[1].shape
+    big = np.zeros((nm.shape[0] + sh // 2, nm.shape[1] + sw // 2), bool)
+    big[:nm.shape[0], :nm.shape[1]] = nm
+    big[nm.shape[0] - sh // 2 - 20:nm.shape[0] + sh // 2 - 20, nm.shape[1] - sw // 2:] = True
+    x = W - C.MARGIN - big.shape[1]
+    y = t.drop(big, x, band[0])
+    if y + big.shape[0] > bottom() + 40:
+        x, y = 90, bottom() + 70
+    t.paste(note, (x, y), "the note", depth=1.6)
+    t.paste(seal, (x + note.width - sw // 2, y + note.height - sh // 2 - 20), "wax seal", depth=1.2, check=False)
     return t
 
 

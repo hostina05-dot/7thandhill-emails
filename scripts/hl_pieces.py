@@ -143,11 +143,12 @@ def components(n, min_frac=0.01, join=12):
     return [b for _, b in sorted(boxes, reverse=True)]
 
 
-def wave_fade(shape, row, F):
-    """1 below a gently waving line round `row`, 0 above it, a smooth F px ramp between."""
+def wave_fade(shape, row, F, soft=28):
+    """The chain cut along a gently waving line half way down [row, row + F]: 1 below it, 0 above, with only a
+    `soft` px edge, so the chain ends in a clean soft wave rather than a blur."""
     Y, X = np.mgrid[0:shape[0], 0:shape[1]]
-    line = row + 0.12 * F * np.sin(X / 47.0) + 0.08 * F * np.sin(X / 113.0 + 1.3)
-    f = np.clip((Y - line) / F, 0, 1)
+    line = row + 0.5 * F + 0.12 * F * np.sin(X / 47.0) + 0.08 * F * np.sin(X / 113.0 + 1.3)
+    f = np.clip((Y - line) / soft, 0, 1)
     return f * f * (3 - 2 * f)
 
 
@@ -173,7 +174,7 @@ def render(n, height=None, width=None, rot=0, box=None, solo=False, k=None, fade
         row, L = fade
         al = al * wave_fade(al.shape, row, L)
         x0, y0, x1, y1 = box or ink_box(n)
-        box = (x0, max(y0, int(row - 0.25 * L)), x1, y1)
+        box = (x0, max(y0, int(row + 0.25 * L)), x1, y1)
     x0, y0, x1, y1 = box or ink_box(n)
     F = F[y0:y1, x0:x1]; al = al[y0:y1, x0:x1]
     if solo:
