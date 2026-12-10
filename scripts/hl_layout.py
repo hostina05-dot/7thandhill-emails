@@ -192,10 +192,13 @@ def build(note):
     # 1. the library print; beside it the pink sapphire, the dog tag, the hand-push talisman and the lockets
     card = print_card(PH / "bookbox-library.jpg", (1280, 956), 660, 3, border=16)
     t.paste(card, (-40, 40), "the library print", depth=1.6)
-    put(21, .48, 700, 60)
-    put(16, .5, 560, 40)
-    put(14, .46, 110, 40)
-    put(12, .36, 860)
+    put(21, .24, 750, 60, fade=(60, 160))
+    a = put(16, .5, 560, 40)
+    b = put(14, .46, 110, 40)
+    # the lockets level with the middle of the dog tag and the hand-push talisman
+    ys = np.nonzero(np.isin(t.who, [a, b]).any(1))[0]
+    lock = t.shape(12, .36, fade=fade(12))
+    put(12, .36, 860, (ys.min() + ys.max()) // 2 - lock.shape[0] // 2)
     # 2. the art deco rings, in the middle
     new_band(60)
     put(1, .665, (W - 729) // 2)

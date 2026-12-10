@@ -52,7 +52,35 @@ def raw_photo(n):
     a = np.clip(a / _paper_fit(a), 0, 1)
     lum = a.min(2, keepdims=True)
     a = a + (1 - a) * np.clip((lum - 0.955) / 0.03, 0, 1)   # only paper noise -> paper; pieces untouched
-    return a
+    return _extend(n, a, 1.0) if n in EXTEND else a
+
+
+# A chain that runs out of the top of its photo, carried on upward along its own straight run with the photo's
+# own links: photo no. -> (rows added, [(side x range, slope dx/dy, period rows)]). Not closed, just longer.
+EXTEND = {21: (600, [((0, 750), 0.298, 162), ((750, 1500), -0.29, 122)])}
+
+
+def _extend(n, arr, fill):
+    E, sides = EXTEND[n]
+    h, w = arr.shape[:2]
+    out = np.full((h + E,) + arr.shape[1:], fill, np.float32)
+    out[E:] = arr
+    for (x0, x1), slope, L in sides:
+        for y in range(E - 1, -1, -1):       # extended row y is photo row y - E (< 0)
+            r = y - E
+            k = -(r // L)                    # whole periods to go down to a row inside the photo
+            sy = r + k * L
+            sh = int(round(slope * k * L))
+            src = arr[sy, x0:x1]
+            # feather each seam: near a period boundary mix with the copy one period further down
+            t = (sy % L) / 8.0 if sy % L < 8 else 1.0
+            if t < 1.0 and sy + L < h:
+                sh2 = int(round(slope * (k + 1) * L))
+                src2 = np.roll(arr[sy + L], -(sh2 - sh), axis=0)[x0:x1]
+                src = t * src + (1 - t) * src2
+            seg = np.roll(arr[:, :][sy], -sh, axis=0)[x0:x1] if t >= 1.0 else np.roll(np.pad(src, [(x0, w - x1)] + [(0, 0)] * (arr.ndim - 2)), -sh, axis=0)[x0:x1]
+            out[y, x0:x1] = seg
+    return out
 
 
 def pad(n):
@@ -75,7 +103,7 @@ def alpha(n):
     a = np.asarray(Image.open(CUT / f"{n:02d}.png").convert("L")).astype(np.float32) / 255
     for x0, y0, x1, y1 in CLEAR.get(n, ()):   # bits of other things at the photo's edge
         a[y0:y1, x0:x1] = 0
-    return a
+    return _extend(n, a, 0.0) if n in EXTEND else a
 
 
 @lru_cache(None)
