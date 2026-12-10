@@ -244,6 +244,21 @@ def sign():
     im.crop((x0 - 12, y0 - 12, x1 + 12, y1 + 12)).save(OUT / "hl-sign.png", optimize=True)
 
 
+def signoff():
+    """The whole sign-off row as one picture, 600 wide at 2x: Sally's photo and hl-sign.png on cream.
+    Gmail's dark mode repaints background colours but leaves pictures alone, so as two images on a cream cell
+    the signature showed as a pale box on a dark band; as one picture the row stays cream, like the flat-lay."""
+    s, sw, gap, aw = 2, 150, 18, 72
+    sg = Image.open(OUT / "hl-sign.png").convert("RGB")
+    sh = round(sw * sg.height / sg.width)
+    im = Image.new("RGB", (600 * s, (8 + sh + 40) * s), CREAM)
+    av = Image.open(OUT / "sally-avatar.png").convert("RGBA").resize((aw * s, aw * s), Image.LANCZOS)
+    x0 = (600 - (aw + gap + sw)) // 2
+    im.paste(av, (x0 * s, round((8 + (sh - aw) / 2) * s)), av)
+    im.paste(sg.resize((sw * s, sh * s), Image.LANCZOS), ((x0 + aw + gap) * s, 8 * s))
+    im.save(OUT / "hl-signoff.jpg", quality=88, optimize=True, progressive=True)
+
+
 if __name__ == "__main__":
     import json
     fl, (G, urls), key = flatlay()
@@ -259,5 +274,5 @@ if __name__ == "__main__":
     (ROOT / "scripts" / "hl_flatlay.json").write_text(json.dumps(dict(tree=tree, key=key), indent=1))
     print(k, "slices")
     if "--flat" not in sys.argv:
-        hero(); sign()
-    print("hl-hero.jpg, hl-fl-*.jpg, hl-sign.png ->", OUT)
+        hero(); sign(); signoff()
+    print("hl-hero.jpg, hl-fl-*.jpg, hl-sign.png, hl-signoff.jpg ->", OUT)
