@@ -1385,6 +1385,7 @@ def key_line(name, items, pad="6px 34px 22px", bg="#F8F6F1"):
 
 HL_SHOP = SITE + "/collections"
 HL_CREAM = "#F8F6F1"   # the paper of the flat-lay (holiday_library.BG)
+HL_GREEN = "#223E2E"   # the hero button's green
 HL_CODE = "7HGIFT20"   # 20% off, applied automatically at checkout (Sally, Dec 10)
 doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="Sally's Holiday Edit",
     when="Thu Dec 10, 10:00", card="Campaign · Sally's Holiday Edit · Thu Dec 10, 10:00",
@@ -1401,14 +1402,17 @@ doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="
               <p class="display" style="margin:0; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">Here are the pieces I&rsquo;m giving this season.</p>
 """, pad="40px 48px 22px", bg=HL_CREAM)
     # the gift code framed like the earlier letters' codes (Sally, Dec 10: 7HGIFT20, applied at checkout by itself)
-    + block("GIFT CODE · framed, the accent", f"""              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr><td align="center" style="border:1px solid {GOLD}; padding:18px 20px 16px;">
-                  {eyebrow("Your gift code", mb=8)}
+    + block("GIFT CODE · framed on the hero button's deep green, the accent", f"""              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td align="center" bgcolor="{HL_GREEN}" style="background-color:{HL_GREEN}; padding:6px;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+                  <td align="center" style="border:1px solid {GOLD_L}; padding:18px 20px 16px;">
+                  {eyebrow("Your gift code", mb=8, color=GOLD_L)}
                   <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 10px;"><tr>
-                    <td align="center" bgcolor="#F6F2EA" style="background-color:#F6F2EA; border:1px dashed {GOLD}; padding:10px 24px;">{code_link(INK, code=HL_CODE)}</td>
+                    <td align="center" style="border:1px dashed {GOLD_L}; padding:10px 24px;">{code_link(IVORY, code=HL_CODE)}</td>
                   </tr></table>
-                  <p class="sans" style="margin:0 0 4px; font-family:{SANS}; font-size:14px; line-height:21px; color:{BODY};">20% off for the holidays.</p>
-                  <p class="sans" style="margin:0; font-family:{SANS}; font-size:11px; line-height:16px; color:{SOFT};">Applied automatically at checkout.</p>
+                  <p class="sans" style="margin:0 0 4px; font-family:{SANS}; font-size:14px; line-height:21px; color:{IVORY};">20% off for the holidays.</p>
+                  <p class="sans" style="margin:0; font-family:{SANS}; font-size:11px; line-height:16px; color:{NDIM};">Applied automatically at checkout.</p>
+                  </td></tr></table>
                 </td></tr>
               </table>
               <p class="sans" style="margin:16px 0 0; font-family:{SANS}; font-size:11px; line-height:16px; color:{SOFT};">Tap any piece in the picture below to shop it.</p>
