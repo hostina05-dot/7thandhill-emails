@@ -1397,7 +1397,7 @@ doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="
     notes=["Hero: assets/photos/holiday-edit-hero.jpg (the model by the tree); images from scripts/holiday_library.py.",
            "Layout follows the reference Sally liked: strip, portrait with script title and button, letter, one flat-lay, key, handwritten sign-off."],
     body=ribbon("Every gift arrives in a book box")
-    + hero("hl-hero.jpg", "Sally’s Holiday Edit: shop now", HL_SHOP)
+    + hero("hl-hero.jpg", "Sally’s Holiday Edit: shop 20% off", HL_SHOP)
     + block("LETTER · on cream", f"""              <p class="display" style="margin:0 0 18px; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">A gift is a small story. It begins the moment you think of someone, grows while it waits under the tree, and ends the second the ribbon comes off and their face changes. The best ones stay long after: worn every day, passed down one day, never taken off.</p>
               <p class="display" style="margin:0; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">Here are the pieces I&rsquo;m giving this season.</p>
 """, pad="40px 48px 22px", bg=HL_CREAM)
