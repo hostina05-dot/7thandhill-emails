@@ -1389,7 +1389,7 @@ HL_GREEN = "#223E2E"   # the hero button's green
 HL_CODE = "7HGIFT20"   # 20% off, applied automatically at checkout (Sally, Dec 10)
 doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="Sally's Holiday Edit",
     when="Thu Dec 10, 10:00", card="Campaign · Sally's Holiday Edit · Thu Dec 10, 10:00",
-    title="Sally’s Holiday Edit", subject="Sally’s Holiday Edit: The Gifts I’m Giving This Season ✨",
+    title="Sally’s Holiday Edit", subject="Sally’s Holiday Edit: The Gifts I’m Giving This Season ✨ 20% off",
     preheader="The pieces I’d love to see unwrapped this year, now 20% off.",
     logic=["Audience: Engaged 90 (Vault + SALT contacts who opened or clicked), minus Do not send. Smart Sending on.",
            "Code 7HGIFT20: 20% off, applied automatically at checkout (Sally, Dec 10). Numbers on the flat-lay match the key line under it.",
