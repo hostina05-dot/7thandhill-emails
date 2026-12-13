@@ -178,14 +178,15 @@ def title_block(eyebrow_text, title, text=None, pt=18):
         inner += p(text, mb=0)
     return block("TITLE · eyebrow + headline + text", inner, pad=f"{pt}px 64px 34px")
 
-def button(label, href, mt=0, mb=0):
+def button(label, href, mt=0, mb=0, bg=None, rim=None):
+    bg, rim = bg or GREEN, rim or GREEN_L
     return f"""              <!-- BUTTON: edit label and href -->
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:{mt}px auto {mb}px;">
                 <tr>
-                  <td bgcolor="{GREEN}" style="background-color:{GREEN}; padding:3px;">
+                  <td bgcolor="{bg}" style="background-color:{bg}; padding:3px;">
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                       <tr>
-                        <td align="center" style="border:1px solid {GREEN_L}; mso-padding-alt:0;">
+                        <td align="center" style="border:1px solid {rim}; mso-padding-alt:0;">
                           <a class="sans" href="{href}" target="_blank" style="display:inline-block; padding:16px 40px; font-family:{SANS}; font-size:12px; line-height:14px; font-weight:400; letter-spacing:3px; text-transform:uppercase; color:#F7F5F1; text-decoration:none; mso-padding-alt:0;"><!--[if mso]><i style="letter-spacing:34px; mso-font-width:-100%; mso-text-raise:20pt;" hidden>&nbsp;</i><![endif]--><span style="mso-text-raise:10pt;">{label}</span><!--[if mso]><i style="letter-spacing:34px; mso-font-width:-100%;" hidden>&nbsp;</i><![endif]--></a>
                         </td>
                       </tr>
@@ -637,7 +638,7 @@ def tagline(pad="6px 40px 20px", color=GREEN):
     return block("TAGLINE", f"""              <p class="display" style="margin:0; font-family:{DISPLAY}; font-size:17px; line-height:23px; font-weight:400; letter-spacing:1.5px; text-transform:uppercase; color:{color};">Modern Heirlooms.<br>Timeless Classics.</p>
 """, pad=pad)
 
-def letter(paras, pad="6px 48px 30px", sign=True, ps=None):
+def letter(paras, pad="6px 48px 30px", sign=True, ps=None, bg=None):
     """Sally's words beside her round portrait, signed, like her notes in Sally's edit."""
     body = "".join(f'<p class="sans" style="margin:0 0 14px; font-family:{SANS}; font-size:15px; line-height:26px; font-weight:400; color:{BODY};">{t}</p>' for t in paras)
     if sign:
@@ -651,7 +652,7 @@ def letter(paras, pad="6px 48px 30px", sign=True, ps=None):
                   <td valign="top" style="text-align:left;">{body}</td>
                 </tr>
               </table>
-""", pad=pad, align="left")
+""", pad=pad, align="left", bg=bg)
 
 def sign_off(close, role, ps_text, code=None, pad="0 48px 34px"):
     """Closing line, signature and P.S. under the letter, lined up with the letter's text."""
@@ -675,10 +676,10 @@ def facts_band(rows):
     """Facts in the dark band, as in the approved letters (title on top, line under it)."""
     return night("FACTS", night_list(rows), pad="34px 56px 40px")
 
-def signature(align="left", pad="0 56px 28px"):
+def signature(align="left", pad="0 56px 28px", bg=None):
     return block("SIGNATURE · Sally", f"""              <p class="display" style="margin:0; font-family:{DISPLAY}; font-size:35px; line-height:38px; color:{INK}; text-align:{align};">Sally</p>
               <p class="sans t-sm" style="margin:2px 0 0; font-family:{SANS}; font-size:10px; line-height:15px; letter-spacing:1.2px; text-transform:uppercase; color:{SOFT}; text-align:{align};">Sally Brooks &middot; Founder &amp; designer</p>
-""", pad=pad, align=align)
+""", pad=pad, align=align, bg=bg)
 
 def line(text, pad="0 56px 24px", size_=15, color=BODY):
     """One short paragraph; small notes get a tighter line height so the lines stay together."""
@@ -1616,39 +1617,71 @@ doc("camp-hn-holiday-note.html", status=DRAFT, code="HN", flow="Campaign", pos="
     + picture("THE BOOK BOX", "story-bookbox.jpg", 488, 364, "The green 7th &amp; Hill book box, lined in velvet", pad="0 64px 40px"))
 
 
-# WU · the welcome gift went from 15% to 20% on Dec 13. The 13 people who joined before that got WELCOME7H15
-# in W1; this one letter gives them the new code, so nobody who joined early ends up with less.
-WU_PICKS = [("E072", "Under the tree", "Diamond Sprinkle Star Earrings", "A little starlight, every day."),
+# XG · a little extra for the holidays. The welcome gift went from 15% to 20% on Dec 13; the 13 people who joined
+# before that got WELCOME7H15 in W1. No correction and no strike-through: this is a holiday gift from Sally to her
+# first Vault members, in its own look (burgundy velvet, a gift tag, the wax seal), carrying WELCOME7H20.
+XG_RED = "#701420"     # the velvet and the wax seal
+XG_RED_L = "#B4646C"   # the button's inner rim
+XG_CREAM = "#FBF7EF"   # the tag's paper
+XG_PICKS = [("E072", "Under the tree", "Diamond Sprinkle Star Earrings", "A little starlight, every day."),
             ("E026", "Never taken off", "Floating Drop Diamond Huggies", "Small enough to sleep in."),
             ("N053", "For her", "Reversible Black &amp; White Diamond Heart", "Two hearts in one, worn either way."),
             ("E077", "For yourself", "Baguette Diamond Picket Studs", "The studs that go with everything.")]
-doc("camp-wu-welcome-upgrade.html", status=DRAFT, code="WU", flow="Campaign", pos="13 early Vault members",
+
+def xg_tag():
+    """The gift code as a second tag: cream card, burgundy frame, To/From lines, the code in a dashed box."""
+    to = greet(f"{FN}", "you")
+    row = lambda k, v: (f'<tr><td width="58" align="left" style="padding:0 0 8px; font-family:{SANS}; font-size:11px; line-height:22px; letter-spacing:2.5px; text-transform:uppercase; color:{GOLD};">{k}</td>'
+                        f'<td align="left" style="padding:0 0 8px; border-bottom:1px solid #E3D7C3; font-family:{DISPLAY}; font-size:22px; line-height:22px; font-style:italic; color:{INK};">{v}</td></tr>')
+    return block("THE GIFT TAG · the code WELCOME7H20 on burgundy", f"""              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td align="center" bgcolor="{XG_RED}" style="background-color:{XG_RED}; padding:7px;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+                  <td align="center" bgcolor="{XG_CREAM}" style="background-color:{XG_CREAM}; border:1px solid {GOLD_L}; padding:24px 26px 22px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;">
+                      {row("To", to)}
+                      {row("From", "Sally")}
+                    </table>
+                    <p class="display" style="margin:0 0 14px; font-family:{DISPLAY}; font-size:30px; line-height:34px; color:{XG_RED};">20% off your first piece</p>
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 12px;"><tr>
+                      <td align="center" style="border:1px dashed {XG_RED}; padding:12px 24px;"><a href="{WELCOME_LINK}" target="_blank" style="font-family:{SANS}; font-size:20px; line-height:24px; font-weight:500; letter-spacing:5px; color:{XG_RED}; text-decoration:none;">{WELCOME_CODE}</a></td>
+                    </tr></table>
+                    <p class="sans" style="margin:0; font-family:{SANS}; font-size:12px; line-height:18px; color:{SOFT};">Tap the code to shop with it applied, or enter it at checkout.</p>
+                  </td></tr></table>
+                </td></tr>
+              </table>
+""", pad="4px 56px 34px", bg=XG_CREAM)
+
+doc("camp-xg-little-extra.html", status=DRAFT, code="XG", flow="Campaign", pos="13 early Vault members",
     when="Once, as soon as Sally has the segment",
-    card="Campaign · welcome upgrade · 15% to 20% · the 13 who got WELCOME7H15",
-    title="Your welcome gift just got bigger", subject="Your welcome gift just got bigger",
-    subject_b="I owe you 5%", preheader="It&rsquo;s now 20% off your first purchase. Here&rsquo;s your new code.",
+    card="Campaign · a little extra · the 13 first Vault members",
+    title="A little extra, just for you", subject="A little extra, just for you 🎁",
+    subject_b="I tucked something under the tree for you", preheader="Something I tucked under the tree for my first Vault members.",
     reason=VAULT,
     logic=["Audience: a Klaviyo segment of everyone who received W1 (subject \"Your key to the Vault\") before Dec 13, "
            "when W1 still carried WELCOME7H15. Condition 1: Received Email, where Subject equals \"Your key to the Vault\", "
            "at least once, before Dec 13 2026. Condition 2: Placed Order zero times over all time. Should come to about 13 people.",
            "Send once to that segment. Not to the whole list: everyone who joins from Dec 13 already gets 20% in W1.",
-           "WELCOME7H15 keeps working in Shopify, so the first letter they got is still true."],
-    notes=["Code: WELCOME7H20 (20% off the first order). The code and the button are links that apply it.",
-           "While the holiday code 7HGIFT20 is applied automatically, the site already takes 20% off; the welcome code counts once that ends. Codes do not stack.",
-           "Four pieces: small, giftable diamonds from the holiday edit; swap in Sally&rsquo;s in-stock picks if she prefers."],
-    body=hero("hero-sally-fireplace.jpg", "Sally Brooks, founder and designer of 7th &amp; Hill, by the fireplace")
-    + title_block("The 7H Vault", "Your welcome gift just got bigger")
+           "WELCOME7H15 keeps working in Shopify, so the first letter they got stays true."],
+    notes=["A holiday gift, not a correction: no mention of 15%. Code WELCOME7H20 (20% off the first order); the code and the button apply it.",
+           "Hero: scripts/little_extra.py draws the gift tag on velvet (xg-hero.jpg).",
+           "While the holiday code 7HGIFT20 is applied automatically, the site already takes 20% off; codes do not stack."],
+    body=f"""
+          <!-- ═══════════ BLOCK: HERO · the gift tag on velvet ═══════════ -->
+          <tr>
+            <td bgcolor="{XG_RED}" style="background-color:{XG_RED};"><a href="{WELCOME_LINK}" target="_blank"><img src="{IMG}xg-hero.jpg" width="600" alt="A cream gift tag on burgundy velvet: a little extra, tucked under the tree" style="display:block; width:100%; height:auto; border:0;"></a></td>
+          </tr>
+"""
+    + block("SPACER", "", pad="30px 0 0", bg=XG_CREAM)
     + letter([HI,
-              "When you joined the 7H Vault, I sent you 15% off your first purchase. This week I raised the welcome gift to 20% for everyone who joins, "
-              "and it didn&rsquo;t feel right that you, one of the very first, should get less.",
-              "So here is your new code. It&rsquo;s yours whenever you&rsquo;re ready."], sign=False, pad="6px 48px 26px")
-    + welcome_key("Your new key", was="15%")
-    + heading("For the holidays", "Four small pieces, easy to love", pad="36px 40px 8px")
-    + line("In-stock pieces ordered by Dec 17 arrive in time for the holidays.", pad="0 56px 26px", size_=14, color=SOFT)
-    + wish_grid("FOR THE HOLIDAYS", WU_PICKS)
-    + cta("Use my 20%", WELCOME_LINK, pad="10px 64px 30px")
-    + ps("Thank you for joining so early. Reply to this letter anytime; it lands in my inbox, not in a folder nobody reads.").replace("padding:0 40px 30px", "padding:0 40px 14px")
-    + signature(pad="0 40px 30px"))
+              "You were one of the very first to join the 7H Vault, and before the year is out I wanted to say thank you properly.",
+              "So I&rsquo;ve tucked a little extra under the tree for you: 20% off your first piece. For someone you love, or just for you."],
+             sign=False, pad="0 48px 26px", bg=XG_CREAM)
+    + xg_tag()
+    + block("PICKS HEADING", star(mb=14, color=GOLD) + eyebrow("A few I&rsquo;d wrap first", mb=0), pad="10px 40px 24px", bg=XG_CREAM)
+    + wish_grid("A FEW I'D WRAP FIRST", XG_PICKS).replace('<td class="pxs" align="center" style="', f'<td class="pxs" align="center" bgcolor="{XG_CREAM}" style="background-color:{XG_CREAM}; ', 1)
+    + block("BUTTON", button("Open my gift", WELCOME_LINK, bg=XG_RED, rim=XG_RED_L), pad="8px 64px 34px", bg=XG_CREAM)
+    + block("P.S.", p("<span style=\"color:#2E2A26;\">P.S.</span> Thank you for being here from the very start. Happy holidays, from my workbench to your home.", mb=0, size_=14, lh=23, align="left"), pad="0 40px 10px", align="left", bg=XG_CREAM)
+    + signature(pad="0 40px 34px", bg=XG_CREAM))
 
 # ───────── blocks/ (paste-ready snippets) and the catalog list
 B_DIR = os.path.join(ROOT, "blocks"); os.makedirs(B_DIR, exist_ok=True)
