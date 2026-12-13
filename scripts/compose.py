@@ -400,19 +400,22 @@ def vault_key():
             ("A private invitation to design a piece with me", ""),
           ], numerals=["i", "ii", "iii"]))
 
-WELCOME_CODE = "WELCOME7H15"  # one fixed Shopify code for every new subscriber (Sally, Dec 7), 15% off the first order
+WELCOME_CODE = "WELCOME7H20"  # one fixed Shopify code for every new subscriber: 20% off the first order (Sally, Dec 13; was WELCOME7H15 at 15%)
+WELCOME_OLD = "WELCOME7H15"   # what the first 13 subscribers got in W1 before Dec 13; Sally keeps it working
+WELCOME_LINK = SITE + "/discount/" + WELCOME_CODE + "?redirect=/collections"
 
-def welcome_key():
-    """15% welcome code in the dark band: the code is a link that opens the site with it applied."""
-    link = SITE + "/discount/" + WELCOME_CODE + "?redirect=/collections"
-    return night("YOUR KEY · WELCOME7H15",
-        eyebrow("Your key", mb=10, color=GOLD_L)
-        + h1("15% off your first purchase", mb=20, color=IVORY, size_=32)
+def welcome_key(eyebrow_text="Your key", was=None, note=None):
+    """20% welcome code in the dark band: the code is a link that opens the site with it applied.
+    was: the old percentage, struck through before the new one (the upgrade letter)."""
+    pct = (f'<span style="color:{NDIM}; text-decoration:line-through;">{was}</span>&nbsp; ' if was else "") + "20% off your first purchase"
+    return night("YOUR KEY · " + WELCOME_CODE,
+        eyebrow(eyebrow_text, mb=10, color=GOLD_L)
+        + h1(pct, mb=20, color=IVORY, size_=32)
         + f"""              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 12px;">
-                <tr><td align="center" style="border:1px dashed {GOLD_L}; padding:13px 28px;"><a href="{link}" target="_blank" style="font-family:{SANS}; font-size:20px; line-height:24px; font-weight:500; letter-spacing:5px; color:{IVORY}; text-decoration:none;">{WELCOME_CODE}</a></td></tr>
+                <tr><td align="center" style="border:1px dashed {GOLD_L}; padding:13px 28px;"><a href="{WELCOME_LINK}" target="_blank" style="font-family:{SANS}; font-size:20px; line-height:24px; font-weight:500; letter-spacing:5px; color:{IVORY}; text-decoration:none;">{WELCOME_CODE}</a></td></tr>
               </table>
 """
-        + p("Tap the code to shop with it applied, or enter it at checkout. Use it once; it doesn&rsquo;t combine with other offers.", mb=22, color=NDIM, size_=12, lh=18)
+        + p(note or "Tap the code to shop with it applied, or enter it at checkout. Use it once; it doesn&rsquo;t combine with other offers.", mb=22, color=NDIM, size_=12, lh=18)
         + night_list([
             ("First looks at every new collection", ""),
             ("First word on private and flash sales", ""),
@@ -830,9 +833,9 @@ W1_PICKS = [("C235", "Best seller", "Mother of Pearl Compass Charm", "Mother of 
 doc("flow-w1-welcome.html", **W, code="W1", pos="email 1 of 5", when="Right after signup",
     card="Welcome 01 · email 1 of 5 · right after signup",
     title="Welcome to 7th &amp; Hill", subject="Your key to the Vault",
-    preheader="15% off your first purchase, and first word on every sale.",
+    preheader="20% off your first purchase, and first word on every sale.",
     status=READY, reason=VAULT,
-    notes=["Code: WELCOME7H15, one Shopify code for everyone (15% off the first order). The code in the letter is a link that applies it.",
+    notes=["Code: WELCOME7H20, one Shopify code for everyone (20% off the first order, raised from 15% on Dec 13). The code in the letter and the button are links that apply it.",
            "Holiday block (Hanukkah and Christmas) is seasonal: take it out or swap it after Dec 25.",
            "Four pieces: Sally's picks from her December catalog."],
     body=hero("hero-sally-fireplace.jpg", "Sally Brooks, founder and designer of 7th &amp; Hill, by the fireplace")
@@ -848,7 +851,7 @@ doc("flow-w1-welcome.html", **W, code="W1", pos="email 1 of 5", when="Right afte
         + h1("Shopping for someone you love?", mb=12, size_=28)
         + p("Hanukkah is here and Christmas is close. Reply to this email and tell me who it&rsquo;s for. "
             "I&rsquo;ll help you choose a piece they&rsquo;ll keep for years.", mb=0), pad="22px 56px 6px")
-    + cta("Step inside", SITE + "/discount/" + WELCOME_CODE + "?redirect=/collections", pad="34px 64px 30px")
+    + cta("Step inside", WELCOME_LINK, pad="34px 64px 30px")
     + find_your_piece("Find your place", CATS_W1)
     + ps("Reply to this letter anytime. It lands in my inbox, not in a folder nobody reads.").replace("padding:0 40px 30px", "padding:0 40px 14px")
     + signature(pad="0 40px 30px"))
@@ -995,7 +998,7 @@ POPUP = f"""<!DOCTYPE html>
     <div class="in">
       <p class="eb">The 7H Vault</p>
       <h1>Some pieces never make it to the site</h1>
-      <p class="tx">Early access to new drops, private previews and notes from Sally. 15% off your first purchase, plus first word on our sales.</p>
+      <p class="tx">Early access to new drops, private previews and notes from Sally. 20% off your first purchase, plus first word on our sales.</p>
       <div class="field">Email</div>
       <div class="btn">Unlock the Vault</div>
       <p class="fine">By subscribing you agree to receive emails from 7th &amp; Hill. Unsubscribe anytime.</p>
@@ -1006,13 +1009,13 @@ POPUP = f"""<!DOCTYPE html>
       <img src="{IMG}seal.png" alt="" style="width:78px; margin:0 auto 18px;">
       <p class="eb">After signup</p>
       <h1>You&rsquo;re in.</h1>
-      <p class="tx" style="margin:0">Your 15% code is on its way to your inbox.</p>
+      <p class="tx" style="margin:0">Your 20% code is on its way to your inbox.</p>
     </div>
   </div>
   <div class="spec">
     <b>Built in</b>Klaviyo Forms, popup, option B. This page is a layout mock only.
     <b>Shows</b>New visitors, after 8 seconds or on exit, once every 14 days. Not to existing subscribers.
-    <b>On submit</b>Adds to the Vault list, which starts Welcome flow 01 (W1 carries the unique VAULT15 coupon).
+    <b>On submit</b>Adds to the Vault list, which starts Welcome flow 01 (W1 carries the code WELCOME7H20).
     <b>Image</b>The piece up close (option B), not Sally&rsquo;s portrait.
     <b>Fonts</b>Cormorant for the headline, Inter for the text, as on the site; button #58744E (Sally's green).
   </div>
@@ -1612,6 +1615,40 @@ doc("camp-hn-holiday-note.html", status=DRAFT, code="HN", flow="Campaign", pos="
               "See you in the new year."])
     + picture("THE BOOK BOX", "story-bookbox.jpg", 488, 364, "The green 7th &amp; Hill book box, lined in velvet", pad="0 64px 40px"))
 
+
+# WU · the welcome gift went from 15% to 20% on Dec 13. The 13 people who joined before that got WELCOME7H15
+# in W1; this one letter gives them the new code, so nobody who joined early ends up with less.
+WU_PICKS = [("E072", "Under the tree", "Diamond Sprinkle Star Earrings", "A little starlight, every day."),
+            ("E026", "Never taken off", "Floating Drop Diamond Huggies", "Small enough to sleep in."),
+            ("N053", "For her", "Reversible Black &amp; White Diamond Heart", "Two hearts in one, worn either way."),
+            ("E077", "For yourself", "Baguette Diamond Picket Studs", "The studs that go with everything.")]
+doc("camp-wu-welcome-upgrade.html", status=DRAFT, code="WU", flow="Campaign", pos="13 early Vault members",
+    when="Once, as soon as Sally has the segment",
+    card="Campaign · welcome upgrade · 15% to 20% · the 13 who got WELCOME7H15",
+    title="Your welcome gift just got bigger", subject="Your welcome gift just got bigger",
+    subject_b="I owe you 5%", preheader="It&rsquo;s now 20% off your first purchase. Here&rsquo;s your new code.",
+    reason=VAULT,
+    logic=["Audience: a Klaviyo segment of everyone who received W1 (subject \"Your key to the Vault\") before Dec 13, "
+           "when W1 still carried WELCOME7H15. Condition 1: Received Email, where Subject equals \"Your key to the Vault\", "
+           "at least once, before Dec 13 2026. Condition 2: Placed Order zero times over all time. Should come to about 13 people.",
+           "Send once to that segment. Not to the whole list: everyone who joins from Dec 13 already gets 20% in W1.",
+           "WELCOME7H15 keeps working in Shopify, so the first letter they got is still true."],
+    notes=["Code: WELCOME7H20 (20% off the first order). The code and the button are links that apply it.",
+           "While the holiday code 7HGIFT20 is applied automatically, the site already takes 20% off; the welcome code counts once that ends. Codes do not stack.",
+           "Four pieces: small, giftable diamonds from the holiday edit; swap in Sally&rsquo;s in-stock picks if she prefers."],
+    body=hero("hero-sally-fireplace.jpg", "Sally Brooks, founder and designer of 7th &amp; Hill, by the fireplace")
+    + title_block("The 7H Vault", "Your welcome gift just got bigger")
+    + letter([HI,
+              "When you joined the 7H Vault, I sent you 15% off your first purchase. This week I raised the welcome gift to 20% for everyone who joins, "
+              "and it didn&rsquo;t feel right that you, one of the very first, should get less.",
+              "So here is your new code. It&rsquo;s yours whenever you&rsquo;re ready."], sign=False, pad="6px 48px 26px")
+    + welcome_key("Your new key", was="15%")
+    + heading("For the holidays", "Four small pieces, easy to love", pad="36px 40px 8px")
+    + line("In-stock pieces ordered by Dec 17 arrive in time for the holidays.", pad="0 56px 26px", size_=14, color=SOFT)
+    + wish_grid("FOR THE HOLIDAYS", WU_PICKS)
+    + cta("Use my 20%", WELCOME_LINK, pad="10px 64px 30px")
+    + ps("Thank you for joining so early. Reply to this letter anytime; it lands in my inbox, not in a folder nobody reads.").replace("padding:0 40px 30px", "padding:0 40px 14px")
+    + signature(pad="0 40px 30px"))
 
 # ───────── blocks/ (paste-ready snippets) and the catalog list
 B_DIR = os.path.join(ROOT, "blocks"); os.makedirs(B_DIR, exist_ok=True)
