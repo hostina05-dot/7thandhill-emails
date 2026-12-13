@@ -1392,7 +1392,7 @@ HL_GREEN = "#223E2E"   # the hero button's green
 HL_CODE = "7HGIFT20"   # 20% off, applied automatically at checkout (Sally, Dec 10)
 doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="Sally's Holiday Edit",
     when="Thu Dec 10, 10:00", card="Campaign · Sally's Holiday Edit · Thu Dec 10, 10:00",
-    title="Sally’s Holiday Edit", subject="Sally’s Holiday Edit: The Gifts I’m Giving This Season ✨",
+    title="Sally’s Holiday Edit", subject="Sally’s Holiday Edit: The Gifts I’m Giving This Season ✨ 20% off",
     preheader="The pieces I’d love to see unwrapped this year, now 20% off.",
     logic=["Audience: Engaged 90 (Vault + SALT contacts who opened or clicked), minus Do not send. Smart Sending on.",
            "Code 7HGIFT20: 20% off, applied automatically at checkout (Sally, Dec 10). Numbers on the flat-lay match the key line under it.",
@@ -1400,7 +1400,7 @@ doc("camp-hl-holiday-edit.html", status=DRAFT, code="HL", flow="Campaign", pos="
     notes=["Hero: assets/photos/holiday-edit-hero.jpg (the model by the tree); images from scripts/holiday_library.py.",
            "Layout follows the reference Sally liked: strip, portrait with script title and button, letter, one flat-lay, key, handwritten sign-off."],
     body=ribbon("Every gift arrives in a book box")
-    + hero("hl-hero.jpg", "Sally’s Holiday Edit: shop now", HL_SHOP)
+    + hero("hl-hero.jpg", "Sally’s Holiday Edit: shop 20% off", HL_SHOP)
     + block("LETTER · on cream", f"""              <p class="display" style="margin:0 0 18px; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">A gift is a small story. It begins the moment you think of someone, grows while it waits under the tree, and ends the second the ribbon comes off and their face changes. The best ones stay long after: worn every day, passed down one day, never taken off.</p>
               <p class="display" style="margin:0; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">Here are the pieces I&rsquo;m giving this season.</p>
 """, pad="40px 48px 22px", bg=HL_CREAM)

@@ -222,7 +222,8 @@ def hero():
     d = ImageDraw.Draw(im)
     d.text(((Wh - d.textlength(t, font=f)) / 2, 58), t, font=f, fill=(248, 242, 230))
     # the button on the photo (the whole image links to the edit)
-    f = font("Montserrat[wght].ttf", 24, 500); label = "SHOP NOW"; tr = 7
+    # Sally, Dec 10: the offer on the button (the 20% is applied automatically at checkout)
+    f = font("Montserrat[wght].ttf", 24, 500); label = "SHOP 20% OFF"; tr = 7
     tw = sum(d.textlength(c, font=f) for c in label) + tr * (len(label) - 1)
     bw, bh = tw + 150, 86; bx, by = (Wh - bw) / 2, Hh - 190
     d.rectangle((bx, by, bx + bw, by + bh), fill=(34, 62, 46))
