@@ -1531,6 +1531,80 @@ doc("camp-k2-sallys-edit-bookbox.html", status=DRAFT, code="K2", flow="Campaign"
 """, pad="0", cls="", bg=HL_CREAM)
     + cat_line())
 
+# BX variant B (Dec 15): the same hero, letter and 20%, then Sally's own picks (26 pieces she sent) in eight
+# moving cells, no frames: each cell cuts between two to four pieces of one theme, the pieces lying on the
+# letter's cream. Under each cell its title and every piece's name, each name a link to its page.
+# Cells: scripts/edit_cells.py (ec-<key>.gif, edit_cells.json).
+EC = json.load(open(os.path.join(ROOT, "scripts", "edit_cells.json")))
+EC_ORDER = ["luck", "love", "hers", "wink", "colour", "long", "yard", "state"]
+
+def ec_cell(key):
+    c = EC[key]
+    names = " &middot; ".join(f'<a href="{i["url"]}" target="_blank" style="color:{SOFT}; text-decoration:none;">{i["name"].replace(" ", "&nbsp;")}</a>' for i in c["items"])
+    return f"""<a href="{c["items"][0]["url"]}" target="_blank" style="display:block; line-height:0;"><img src="{IMG}{c["img"]}" width="270" alt="{c["title"]}: {", ".join(i["name"] for i in c["items"])}" style="display:block; width:100%; max-width:270px; height:auto; border:0;"></a>
+                      <p class="display pname" style="margin:6px 0 4px; font-family:{DISPLAY}; font-size:23px; line-height:27px; color:{INK};">{c["title"]}</p>
+                      <p class="sans" style="margin:0; font-family:{SANS}; font-size:11px; line-height:17px; letter-spacing:0.3px; color:{SOFT};">{names}</p>"""
+
+def ec_grid():
+    rows = ""
+    for r in range(0, len(EC_ORDER), 2):
+        cells = "".join(f"""                    <td width="50%" valign="top" align="center" style="padding:0 6px 34px;">
+                      {ec_cell(k)}
+                    </td>
+""" for k in EC_ORDER[r:r + 2])
+        rows += f"                <tr>\n{cells}                </tr>\n"
+    return f"""
+          <!-- ═══════════ BLOCK: SALLY'S PICKS · eight moving cells, two by two, each piece's name a link ═══════════ -->
+          <tr>
+            <td class="pxs" align="center" bgcolor="{HL_CREAM}" style="padding:0 24px 6px; background-color:{HL_CREAM};">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+{rows}              </table>
+            </td>
+          </tr>
+"""
+
+doc("camp-k2-sallys-edit-bookbox-b.html", status=DRAFT, code="K2", flow="Campaign", pos="Sally’s Edit · the book box · variant B",
+    when="Tue Dec 15, 10:00", card="Campaign · Sally’s Edit · the book box, variant B (Sally's picks in moving cells) · Tue Dec 15",
+    title="Sally’s Edit: Open it slowly", subject="Sally’s Edit: What’s Inside the Box ✨ 20% off",
+    subject_b="Open it slowly ✨", preheader="The pieces I’d tuck inside a book box this year, 20% off.",
+    logic=["Audience: Engaged 90 (Vault + SALT contacts who opened or clicked), minus Do not send. Smart Sending on.",
+           "7HGIFT20: 20% off, applied automatically at checkout (checked in the site's cart on Dec 15).",
+           "Hero: an animated GIF of our book box opening (1.2 MB). Outlook for Windows shows the first frame of every GIF: the closed box, and each cell's first piece."],
+    notes=["Sally's 26 picks (Dec 15) in eight cells: luck, love, hers alone, with a wink, a little colour, worn long, diamonds by the yard, to be noticed.",
+           "A cell's picture opens its first piece; every piece's name under it opens that piece.",
+           "Variant A (the pieces in little green book boxes) stays as camp-k2-sallys-edit-bookbox.html."],
+    body=ribbon("Every gift arrives in a book box")
+    + f"""
+          <!-- ═══════════ BLOCK: HERO · the book box opening (GIF; first frame: the closed box) ═══════════ -->
+          <tr>
+            <td bgcolor="#1C2A22" style="background-color:#1C2A22; line-height:0;"><a href="{HL_SHOP}" target="_blank"><img src="{IMG}bx-hero.gif" width="600" alt="Sally’s Edit: open it slowly. A green 7th &amp; Hill book box opens to pear diamond studs and a three-stone ring" style="display:block; width:100%; max-width:600px; height:auto; border:0;"></a></td>
+          </tr>
+"""
+    + block("LETTER · on cream", f"""              <p class="display" style="margin:0 0 18px; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">The best part of a gift is the second before you see it: the weight of the box in your hands, the cover lifting like the first page of a book, the velvet underneath.</p>
+              <p class="display" style="margin:0; font-family:{DISPLAY}; font-size:19px; line-height:27px; color:{INK};">That&rsquo;s why every piece of mine arrives in a book box, made to stay on a shelf long after the ribbon is gone. Here is what I&rsquo;d tuck inside this year.</p>
+""", pad="40px 48px 30px", bg=HL_CREAM)
+    + block("THE 20% · on deep green", f"""              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td align="center" bgcolor="{HL_GREEN}" style="background-color:{HL_GREEN}; padding:6px;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+                  <td align="center" style="border:1px solid {GOLD_L}; padding:20px 20px 18px;">
+                  {eyebrow("For the holidays", mb=6, color=GOLD_L)}
+                  <p class="display" style="margin:0 0 12px; font-family:{DISPLAY}; font-size:30px; line-height:34px; color:{IVORY};">20% off every box</p>
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 10px;"><tr>
+                    <td align="center" style="border:1px dashed {GOLD_L}; padding:10px 24px;">{code_link(IVORY, code=HL_CODE)}</td>
+                  </tr></table>
+                  <p class="sans" style="margin:0; font-family:{SANS}; font-size:11px; line-height:16px; color:{NDIM};">Applied automatically at checkout.</p>
+                  </td></tr></table>
+                </td></tr>
+              </table>
+""", pad="0 56px 34px", bg=HL_CREAM)
+    + bx_title("Sally&rsquo;s Edit", "What I&rsquo;d tuck inside", "Tap a name to see the piece.", pad="4px 48px 22px")
+    + ec_grid()
+    + block("BUTTON", button("Fill your book box", HL_SHOP, bg=HL_GREEN, rim=GOLD_L), pad="0 64px 36px", bg=HL_CREAM)
+    + block("SIGN-OFF · Sally's photo and her handwriting, one picture (stays cream in dark mode)",
+            f"""              <img src="{IMG}hl-signoff.jpg" width="600" alt="With love, Sally" style="display:block; width:100%; max-width:600px; height:auto; border:0;">
+""", pad="0", cls="", bg=HL_CREAM)
+    + cat_line())
+
 # ═════════════════════════ STAGE 4 · by Tue Nov 24 ═════════════════════════
 SALE_NOTES = ["Sale series: three letters, one look each (private note, the sale, the last word). For New Year, Valentine's,",
               "Mother's Day or a flash sale, reuse one of them and change the offer block and the pieces.",
