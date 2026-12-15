@@ -1451,7 +1451,7 @@ BX_MORE = [("C188", "First necklace", "Pear Lab Diamond Pendant"),
 
 def bx_box(code, name, w, label=None, big=False):
     """One piece inside a little book box: deep-green frame, gold rule, the cream lining, the name under it."""
-    url = site_piece(code)["url"]
+    url = SITE_SET[code]["url"]   # the bx- picture is its own; no site- copy needed
     cap = (f'<p class="sans" style="margin:0 0 10px; font-family:{SANS}; font-size:10px; line-height:14px; letter-spacing:2.5px; text-transform:uppercase; color:{GOLD};">{label}</p>'
            if label else "")
     size = 24 if big else 19
