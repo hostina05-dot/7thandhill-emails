@@ -1,0 +1,154 @@
+{
+ "luck": {
+  "title": "For luck",
+  "img": "ec-luck.gif",
+  "items": [
+   {
+    "name": "Good Luck Charm",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-gold-fluted-mother-of-pearl-good-luck-charm"
+   },
+   {
+    "name": "Lucky Talisman",
+    "url": "https://www.7thandhilljewelry.ca/products/lucky-diamond-talisman"
+   },
+   {
+    "name": "King of Diamonds",
+    "url": "https://www.7thandhilljewelry.ca/products/diamond-king-of-diamonds-charm"
+   },
+   {
+    "name": "Mushroom Charm",
+    "url": "https://www.7thandhilljewelry.ca/products/copy-of-diamond-and-mother-of-pearl-mushroom-charm"
+   }
+  ]
+ },
+ "love": {
+  "title": "For love",
+  "img": "ec-love.gif",
+  "items": [
+   {
+    "name": "Fluted Heart",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-gold-fluted-love-heart-charm-20mm"
+   },
+   {
+    "name": "Diamond Heart Necklace",
+    "url": "https://www.7thandhilljewelry.ca/products/large-diamond-heart-necklace"
+   },
+   {
+    "name": "Heart Earrings",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-solid-gold-interlocking-heart-earrings"
+   }
+  ]
+ },
+ "hers": {
+  "title": "Hers alone",
+  "img": "ec-hers.gif",
+  "items": [
+   {
+    "name": "Letter Charm",
+    "url": "https://www.7thandhilljewelry.ca/products/large-diamond-letter-charm"
+   },
+   {
+    "name": "Dog Tag",
+    "url": "https://www.7thandhilljewelry.ca/products/dog-tags-with-black-or-white-diamonds"
+   },
+   {
+    "name": "Safety Pin",
+    "url": "https://www.7thandhilljewelry.ca/products/the-7h-18k-gold-luxury-safety-pin"
+   },
+   {
+    "name": "Toggle Charm",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-two-tone-gold-architectural-toggle-charm"
+   }
+  ]
+ },
+ "wink": {
+  "title": "With a wink",
+  "img": "ec-wink.gif",
+  "items": [
+   {
+    "name": "Pill Charm",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-gold-take-as-needed-pill-charm"
+   },
+   {
+    "name": "Fish Charm",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-gold-and-diamond-fish-charm-copy"
+   },
+   {
+    "name": "Skull Charm",
+    "url": "https://www.7thandhilljewelry.ca/products/mini-skull-with-diamonds"
+   },
+   {
+    "name": "Anchor Charm",
+    "url": "https://www.7thandhilljewelry.ca/products/copy-of-diamond-shield-charm"
+   }
+  ]
+ },
+ "colour": {
+  "title": "A little colour",
+  "img": "ec-colour.gif",
+  "items": [
+   {
+    "name": "Amethyst",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-gold-mini-amethyst-bezel-charm"
+   },
+   {
+    "name": "Peridot",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-gold-mini-amethyst-bezel-charm-copy"
+   },
+   {
+    "name": "Citrine",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-gold-mini-yellow-peridot-charm-copy"
+   }
+  ]
+ },
+ "long": {
+  "title": "Worn long",
+  "img": "ec-long.gif",
+  "items": [
+   {
+    "name": "Beaded Lariat",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-solid-gold-beaded-drop-lariat-necklace"
+   },
+   {
+    "name": "Toggle Lariat",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-gold-and-diamond-toggle-lariat-necklace"
+   }
+  ]
+ },
+ "yard": {
+  "title": "Diamonds by the yard",
+  "img": "ec-yard.gif",
+  "items": [
+   {
+    "name": "Floating Station",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-gold-floating-lab-diamond-station-necklace"
+   },
+   {
+    "name": "By the Yard",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-gold-diamonds-by-the-yard-station-necklace"
+   },
+   {
+    "name": "Duchess Necklace",
+    "url": "https://www.7thandhilljewelry.ca/products/graduated-delicate-diamond-necklace-copy"
+   }
+  ]
+ },
+ "state": {
+  "title": "To be noticed",
+  "img": "ec-state.gif",
+  "items": [
+   {
+    "name": "Double Tennis",
+    "url": "https://www.7thandhilljewelry.ca/products/14k-gold-and-lab-diamond-reimagined-double-strand-tennis-necklace"
+   },
+   {
+    "name": "Onyx Interlocking",
+    "url": "https://www.7thandhilljewelry.ca/products/the-interlocking-onyx-and-diamond-necklace"
+   },
+   {
+    "name": "Topaz on Cuban",
+    "url": "https://www.7thandhilljewelry.ca/products/emerald-cut-topaz-with-diamond-surround-necklace-with-cuban-chain"
+   }
+  ]
+ }
+}
